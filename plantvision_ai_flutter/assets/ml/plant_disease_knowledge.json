@@ -1,0 +1,1485 @@
+{
+  "schema_version": "1.0.0",
+  "knowledge_base_version": "1.0.0-icar-extension",
+  "last_updated": "2026-12-25",
+  "scope": "38-class PlantVillage crop/leaf-condition knowledge base (offline, ICAR/SAU/KVK/university-extension aligned, no unverified chemical dosages).",
+  "total_classes": 38,
+  "entries": [
+    {
+      "class_index": 0,
+      "class_name": "Apple___Apple_scab",
+      "crop_name": "Apple",
+      "disease_name": "Apple Scab",
+      "disease_status": "diseased",
+      "overview": "Fungal disease of apple leaves, shoots, and fruit producing olive-green to dark brown velvety lesions that reduce photosynthesis and fruit quality.",
+      "common_symptoms": [
+        "Olive-green circular spots turning dark brown/black with a velvety texture.",
+        "Distorted, yellowing leaves that may drop early in severe attacks.",
+        "Cork-like dark scabby patches and cracking on fruits."
+      ],
+      "common_causes": [
+        "Infection by Venturia inaequalis fungus entering young wet tissue.",
+        "Spores released from fallen diseased leaves in spring."
+      ],
+      "pathogen_information": "Fungus: Venturia inaequalis (ascomycete). Overwinters in fallen leaf litter.",
+      "favorable_conditions": "Cool-to-moderate weather (16–24°C) with prolonged leaf wetness from spring rain or heavy dew.",
+      "spread_information": "Wind-blown ascospores from fallen leaves initiate infection; rain splash spreads secondary conidia to leaves and fruits.",
+      "immediate_management": [
+        "Collect and destroy/compost fallen infected leaves to cut spore load.",
+        "Prune crowded shoots to speed leaf drying.",
+        "Avoid overhead watering and consult your KVK before any targeted spray."
+      ],
+      "preventive_measures": [
+        "Plant scab-tolerant apple cultivars recommended for your region.",
+        "Sanitize orchard floor after autumn leaf fall.",
+        "Maintain balanced pruning and spacing for airflow."
+      ],
+      "long_term_management": [
+        "Combine sanitation, resistant cultivars, and weather-based advisories from regional horticultural stations (CITH/SKUAST/UHF)."
+      ],
+      "monitoring_guidance": "Inspect young unfolded leaves weekly from bud break through early summer, especially 7–14 days after prolonged rain.",
+      "when_to_consult_experts": "Consult your KVK, District Horticulture Officer, or ICAR-CITH before selecting any fungicide schedule or if defoliation starts.",
+      "source_references": [
+        "ICAR – Central Institute of Temperate Horticulture (CITH), Srinagar",
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "UC Statewide IPM Program (ipm.ucanr.edu)",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 1,
+      "class_name": "Apple___Black_rot",
+      "crop_name": "Apple",
+      "disease_name": "Black Rot (Frogeye Leaf Spot)",
+      "disease_status": "diseased",
+      "overview": "Fungal disease affecting apple leaves, bark, and fruit; on leaves it forms circular brown 'frogeye' spots bordered with purple.",
+      "common_symptoms": [
+        "Purple flecks enlarging into brown circular spots with purple margins.",
+        "Yellowing and early leaf drop in heavy infections.",
+        "Firm concentric brown/black fruit rot and sunken limb cankers."
+      ],
+      "common_causes": [
+        "Botryosphaeria obtusa entering through wounds or dead bark.",
+        "Inoculum surviving on mummified fruits and dead twigs."
+      ],
+      "pathogen_information": "Fungus: Botryosphaeria obtusa (syn. Diplodia seriata), surviving in dead wood, cankers, and fruit mummies.",
+      "favorable_conditions": "Warm, humid weather with frequent rainfall, especially near unpruned dead twigs or mummified fruits.",
+      "spread_information": "Rain splash, wind, and contaminated pruning tools move spores from dead twigs, cankers, and fruit mummies.",
+      "immediate_management": [
+        "Prune out dead twigs and cankered branches into healthy wood during dry weather.",
+        "Remove mummified fruits from canopy and orchard floor.",
+        "Disinfect pruning shears between trees."
+      ],
+      "preventive_measures": [
+        "Maintain tree vigor with balanced nutrition and proper irrigation.",
+        "Minimize bark/fruit injuries from insects or tools.",
+        "Dispose of pruned dead wood away from the orchard."
+      ],
+      "long_term_management": [
+        "Perform annual dormant sanitation pruning to eliminate overwintering inoculum."
+      ],
+      "monitoring_guidance": "Check foliage near old pruned stubs and dead twigs weekly during warm wet spells.",
+      "when_to_consult_experts": "Contact your KVK or plant pathologist if limb cankers expand or fruit rot spreads widely.",
+      "source_references": [
+        "ICAR – Indian Council of Agricultural Research (icar.org.in) & SAU extension advisories",
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "American Phytopathological Society (APS) Compendium resources",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 2,
+      "class_name": "Apple___Cedar_apple_rust",
+      "crop_name": "Apple",
+      "disease_name": "Cedar-Apple Rust",
+      "disease_status": "diseased",
+      "overview": "Fungal rust producing bright yellow-orange spots on apple leaves and requiring both apple and juniper/cedar hosts to complete its life cycle.",
+      "common_symptoms": [
+        "Bright yellow-orange circular spots on upper leaf surfaces with tiny dark specks.",
+        "Pale tube-like spore structures (aecia) beneath lesions later in season.",
+        "Orange blemishes near the fruit calyx end."
+      ],
+      "common_causes": [
+        "Gymnosporangium juniperi-virginianae spores arriving from alternate juniper/cedar hosts."
+      ],
+      "pathogen_information": "Heteroecious rust fungus: Gymnosporangium juniperi-virginianae (requires juniper/cedar + apple/crabapple).",
+      "favorable_conditions": "Mild spring temperatures with frequent rain triggering gelatinous orange spore horns on nearby junipers.",
+      "spread_information": "Wind carries spores from juniper galls to apple leaves; does NOT spread directly from apple leaf to apple leaf.",
+      "immediate_management": [
+        "Inspect nearby juniper/cedar trees for brown woody galls and prune where practical.",
+        "Remove fallen spotted leaves for general orchard hygiene.",
+        "Record affected blocks to time preventive measures before next bud break."
+      ],
+      "preventive_measures": [
+        "Plant rust-resistant apple cultivars.",
+        "Avoid planting juniper/cedar windbreaks close to apple orchards.",
+        "Follow extension advisories during pink-bud to petal-fall."
+      ],
+      "long_term_management": [
+        "Manage alternate-host proximity around the orchard and favor resistant cultivars."
+      ],
+      "monitoring_guidance": "Watch for orange spore horns on nearby junipers during spring rains; inspect apple leaves 1–3 weeks later.",
+      "when_to_consult_experts": "Consult your Horticulture Officer or KVK if fruit lesions spread or to confirm rust vs. other yellow leaf spots.",
+      "source_references": [
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "American Phytopathological Society (APS) Compendium resources",
+        "Krishi Vigyan Kendra (KVK) crop protection advisories, MoA&FW, GoI",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 3,
+      "class_name": "Apple___healthy",
+      "crop_name": "Apple",
+      "disease_name": "Healthy Leaf",
+      "disease_status": "healthy",
+      "overview": "The analyzed apple leaf shows uniform green color and intact margins with no visible lesions from the tracked apple disease classes.",
+      "common_symptoms": [
+        "Even green coloration without dark velvety spots, purple-bordered lesions, or bright orange rust patches.",
+        "Normal leaf shape without curling or scorching."
+      ],
+      "common_causes": [
+        "No disease symptoms detected by the 38-class model."
+      ],
+      "pathogen_information": "No pathogen detected across tracked apple diseases (Apple Scab, Black Rot, Cedar-Apple Rust).",
+      "favorable_conditions": "Good sunlight, well-drained soil, balanced moisture, and open canopy airflow.",
+      "spread_information": "Not applicable — healthy foliage does not spread disease.",
+      "immediate_management": [
+        "Continue routine irrigation and moisture management.",
+        "Check leaf undersides for early pests (mites, aphids)."
+      ],
+      "preventive_measures": [
+        "Prune annually for canopy ventilation.",
+        "Clear fallen autumn leaves and control orchard weeds.",
+        "Apply balanced soil-test-based nutrition."
+      ],
+      "long_term_management": [
+        "Keep seasonal scouting records and inspect both leaf surfaces after wet weather."
+      ],
+      "monitoring_guidance": "Inspect sample leaves across upper, lower, and inner canopy every 1–2 weeks.",
+      "when_to_consult_experts": "Consult a KVK or Horticulture Officer if unexpected discoloration, insect damage, or fruit defects appear.",
+      "source_references": [
+        "ICAR – Central Institute of Temperate Horticulture (CITH)",
+        "Krishi Vigyan Kendra (KVK) crop protection advisories, MoA&FW, GoI",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 4,
+      "class_name": "Blueberry___healthy",
+      "crop_name": "Blueberry",
+      "disease_name": "Healthy Leaf",
+      "disease_status": "healthy",
+      "overview": "The analyzed blueberry leaf appears healthy with no clear leaf-blight or necrotic lesion pattern.",
+      "common_symptoms": [
+        "Clean uniform green blade with smooth intact margins.",
+        "No pronounced spotting, scorching, or fungal coating."
+      ],
+      "common_causes": [
+        "No disease symptoms detected by the model."
+      ],
+      "pathogen_information": "No pathogen detected. Note: this 38-class model contains ONLY a healthy class for blueberry and cannot classify blueberry diseases.",
+      "favorable_conditions": "Acidic well-drained organic-rich soil, steady moisture, good sun, and airflow.",
+      "spread_information": "Not applicable — healthy tissue does not transmit disease.",
+      "immediate_management": [
+        "Maintain steady root-zone moisture without waterlogging.",
+        "Keep organic mulch around roots to buffer temperature and moisture."
+      ],
+      "preventive_measures": [
+        "Monitor soil pH periodically (blueberries prefer acidic media).",
+        "Avoid late-evening overhead watering.",
+        "Prune old weak canes for ventilation."
+      ],
+      "long_term_management": [
+        "Scout manually for blueberry-specific diseases and nutrient chlorosis since the model lacks blueberry disease classes."
+      ],
+      "monitoring_guidance": "Check young shoot tips and leaf undersides biweekly during humid periods.",
+      "when_to_consult_experts": "Consult a horticulturist or diagnostic clinic if spots, wilting, or dieback occur (model cannot classify blueberry diseases).",
+      "source_references": [
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "UC Statewide IPM Program (ipm.ucanr.edu)",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 5,
+      "class_name": "Cherry_(including_sour)___Powdery_mildew",
+      "crop_name": "Cherry",
+      "disease_name": "Powdery Mildew",
+      "disease_status": "diseased",
+      "overview": "Fungal disease creating a white powdery coating on cherry leaves and tender shoots, causing curling and stunted shoot growth.",
+      "common_symptoms": [
+        "White-to-gray powdery felt-like patches on upper or lower leaf surfaces.",
+        "Upward curling, puckering, or twisting of young expanding leaves.",
+        "Stunted shoot tips and occasional powdery blemishes on young fruit."
+      ],
+      "common_causes": [
+        "Obligate fungus Podosphaera clandestina infecting succulent young leaf tissue."
+      ],
+      "pathogen_information": "Fungus: Podosphaera clandestina. Overwinters in dormant buds and fallen leaf debris.",
+      "favorable_conditions": "Warm days, cool nights, moderate-to-high humidity (even without rain), and shaded dense canopies.",
+      "spread_information": "Airborne conidia spread readily by wind to tender shoots and water sprouts.",
+      "immediate_management": [
+        "Prune heavily mildewed shoot tips and inner water sprouts to improve airflow.",
+        "Avoid excess nitrogen fertilization that promotes soft susceptible growth.",
+        "Remove heavily infected fallen leaves."
+      ],
+      "preventive_measures": [
+        "Maintain open canopy pruning for light and airflow.",
+        "Irrigate at the root zone instead of wetting foliage.",
+        "Select tolerant cultivars where locally available."
+      ],
+      "long_term_management": [
+        "Combine canopy management, balanced nutrition, and early-season monitoring guided by regional advisories."
+      ],
+      "monitoring_guidance": "Inspect new shoot tips and shaded inner leaves weekly from petal fall through midsummer.",
+      "when_to_consult_experts": "Consult your KVK or Horticulture Officer if powdery growth reaches developing fruit or stunts young trees.",
+      "source_references": [
+        "ICAR – Indian Council of Agricultural Research (icar.org.in) & SAU extension advisories",
+        "UC Statewide IPM Program (ipm.ucanr.edu)",
+        "American Phytopathological Society (APS) Compendium resources",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 6,
+      "class_name": "Cherry_(including_sour)___healthy",
+      "crop_name": "Cherry",
+      "disease_name": "Healthy Leaf",
+      "disease_status": "healthy",
+      "overview": "The analyzed cherry leaf shows healthy green color and serrated margins without white powdery coating or obvious lesions.",
+      "common_symptoms": [
+        "Smooth uniform green blade with normal shape.",
+        "No powdery mildew patches or severe necrotic spots."
+      ],
+      "common_causes": [
+        "No disease symptoms detected by the model."
+      ],
+      "pathogen_information": "No pathogen detected across tracked cherry classes (Powdery Mildew vs. Healthy).",
+      "favorable_conditions": "Full sun, well-drained soil, balanced moisture, and good ventilation.",
+      "spread_information": "Not applicable — healthy foliage does not spread disease.",
+      "immediate_management": [
+        "Continue regular irrigation and monitor shoot tips for early mildew or aphids."
+      ],
+      "preventive_measures": [
+        "Prune annually for open airflow.",
+        "Avoid excess nitrogen late in the season.",
+        "Maintain orchard floor hygiene after leaf fall."
+      ],
+      "long_term_management": [
+        "Log seasonal tree health and support soil organic matter per soil-test results."
+      ],
+      "monitoring_guidance": "Scout inner canopy and tender shoots every 1–2 weeks during warm growing months.",
+      "when_to_consult_experts": "Consult your KVK if leaf spots, gummosis, or branch dieback occur.",
+      "source_references": [
+        "ICAR – Indian Council of Agricultural Research (icar.org.in) & SAU extension advisories",
+        "Krishi Vigyan Kendra (KVK) crop protection advisories, MoA&FW, GoI",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 7,
+      "class_name": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+      "crop_name": "Corn (Maize)",
+      "disease_name": "Gray Leaf Spot (Cercospora Leaf Spot)",
+      "disease_status": "diseased",
+      "overview": "Foliar fungal disease of maize forming narrow, rectangular tan-to-gray lesions strictly bounded by parallel leaf veins.",
+      "common_symptoms": [
+        "Small pinpoint spots with yellow halos growing into long rectangular tan/gray lesions.",
+        "Straight squared-off lesion edges bounded strictly by parallel veins.",
+        "Severe infections merge and blight lower leaves upward."
+      ],
+      "common_causes": [
+        "Cercospora zeae-maydis surviving on maize crop residue from prior seasons."
+      ],
+      "pathogen_information": "Fungus: Cercospora zeae-maydis (and C. zeina). Overwinters on infested surface stalks and leaves.",
+      "favorable_conditions": "Warm temperatures (25–30°C), very high humidity, fog, heavy dew, and continuous maize cropping.",
+      "spread_information": "Wind and rain splash move spores from surface residue to lower leaves and upward through the canopy.",
+      "immediate_management": [
+        "Note lesion spread relative to tasseling/silking stage for extension decisions.",
+        "Avoid working inside wet fields.",
+        "Manage weeds to improve airflow between rows."
+      ],
+      "preventive_measures": [
+        "Rotate maize with non-host crops (pulses, soybean, wheat) for 1–2 seasons.",
+        "Incorporate or remove infested crop residue after harvest.",
+        "Plant resistant/tolerant hybrids recommended by ICAR-IIMR / SAU."
+      ],
+      "long_term_management": [
+        "Base maize IDM on resistant hybrids, rotation, balanced potash/nitrogen, and proper spacing."
+      ],
+      "monitoring_guidance": "Scout lower leaves before tasseling every 7–10 days. Distinguish from Northern Leaf Blight (wide cigar-shaped) and Common Rust (raised powdery pustules).",
+      "when_to_consult_experts": "Consult your KVK or ICAR-IIMR if lesions reach the ear leaf before grain fill or to distinguish visually from Northern Leaf Blight.",
+      "source_references": [
+        "ICAR – Indian Institute of Maize Research (IIMR), Ludhiana",
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "American Phytopathological Society (APS) Compendium resources",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 8,
+      "class_name": "Corn_(maize)___Common_rust_",
+      "crop_name": "Corn (Maize)",
+      "disease_name": "Common Rust",
+      "disease_status": "diseased",
+      "overview": "Fungal rust producing dusty cinnamon-brown to reddish-brown raised pustules scattered on both surfaces of maize leaves.",
+      "common_symptoms": [
+        "Oval-to-elongated raised pustules bursting through upper and lower leaf surfaces.",
+        "Reddish-brown powdery spores that easily rub off on fingers.",
+        "Older pustules darken to brownish-black; dense clusters yellow the leaf."
+      ],
+      "common_causes": [
+        "Wind-borne spores of Puccinia sorghi."
+      ],
+      "pathogen_information": "Obligate rust fungus: Puccinia sorghi (produces raised spore pustules rather than flat necrotic blotches).",
+      "favorable_conditions": "Cool-to-moderate temperatures (16–25°C) with high humidity, heavy dew, or light rain.",
+      "spread_information": "Wind carries spores long distances from infected maize or alternate Oxalis hosts.",
+      "immediate_management": [
+        "Check if infection stays on lower old leaves or reaches upper canopy before tasseling.",
+        "Maintain balanced nutrition and drainage.",
+        "Confirm with KVK before any foliar intervention."
+      ],
+      "preventive_measures": [
+        "Plant rust-resistant/tolerant maize hybrids.",
+        "Sow at recommended dates to avoid cool humid peak-rust periods.",
+        "Control Oxalis weed hosts near field borders."
+      ],
+      "long_term_management": [
+        "Rely primarily on genetically resistant hybrids adapted to your local kharif/rabi zone."
+      ],
+      "monitoring_guidance": "Check both leaf surfaces weekly in cool dewy weather; rub pustules gently to verify powdery rust spores.",
+      "when_to_consult_experts": "Consult your KVK or Agriculture Officer if pustules rapidly cover upper leaves before silking.",
+      "source_references": [
+        "ICAR – Indian Institute of Maize Research (IIMR), Ludhiana",
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "Krishi Vigyan Kendra (KVK) crop protection advisories, MoA&FW, GoI",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 9,
+      "class_name": "Corn_(maize)___Northern_Leaf_Blight",
+      "crop_name": "Corn (Maize)",
+      "disease_name": "Northern Corn Leaf Blight",
+      "disease_status": "diseased",
+      "overview": "Fungal blight forming large elliptical 'cigar-shaped' gray-green to tan lesions on maize leaves that can lower yield when appearing early.",
+      "common_symptoms": [
+        "Long cigar-shaped lesions (often 2.5–15 cm) starting gray-green and turning tan.",
+        "Dark smoky-gray spore growth visible inside lesions in humid weather.",
+        "Merging lesions scorch large portions of leaf blades."
+      ],
+      "common_causes": [
+        "Exserohilum turcicum surviving on infected maize stalks and leaves."
+      ],
+      "pathogen_information": "Fungus: Exserohilum turcicum (syn. Setosphaeria turcica). Overwinters in infested crop residue.",
+      "favorable_conditions": "Moderate temperatures (18–27°C), prolonged dew, fog, and cloudy humid periods.",
+      "spread_information": "Wind and rain splash move spores from residue onto lower leaves and across fields.",
+      "immediate_management": [
+        "Track whether lesions move onto or above the ear leaf before grain fill.",
+        "Manage weeds to speed canopy drying.",
+        "Check extension advisories for susceptible hybrids."
+      ],
+      "preventive_measures": [
+        "Choose hybrids resistant to Turcicum/Northern Leaf Blight.",
+        "Rotate with non-host crops.",
+        "Manage post-harvest residue to speed fungal breakdown."
+      ],
+      "long_term_management": [
+        "Integrate resistant hybrids, crop rotation, timely sowing, and balanced NPK fertilization."
+      ],
+      "monitoring_guidance": "Scout weekly from knee-high to grain fill. Wide cigar-shaped lesions distinguish it from narrow vein-bounded Gray Leaf Spot.",
+      "when_to_consult_experts": "Consult your KVK, SAU, or ICAR-IIMR if lesions expand quickly on upper leaves.",
+      "source_references": [
+        "ICAR – Indian Institute of Maize Research (IIMR), Ludhiana",
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "American Phytopathological Society (APS) Compendium resources",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 10,
+      "class_name": "Corn_(maize)___healthy",
+      "crop_name": "Corn (Maize)",
+      "disease_name": "Healthy Leaf",
+      "disease_status": "healthy",
+      "overview": "The analyzed maize leaf appears uniformly green and healthy without visible rust pustules, rectangular gray leaf spots, or cigar-shaped blight lesions.",
+      "common_symptoms": [
+        "Even green leaf blade with intact parallel veins.",
+        "No raised brown pustules, tan streaks, or smoky-gray blotches."
+      ],
+      "common_causes": [
+        "No disease symptoms detected by the model."
+      ],
+      "pathogen_information": "No pathogen detected across tracked maize diseases (Gray Leaf Spot, Common Rust, Northern Leaf Blight).",
+      "favorable_conditions": "Adequate sunlight, well-drained soil, balanced N/K nutrition, and proper row spacing.",
+      "spread_information": "Not applicable — healthy foliage does not spread disease.",
+      "immediate_management": [
+        "Continue routine irrigation and weed control.",
+        "Check whorls and lower leaves periodically for pests."
+      ],
+      "preventive_measures": [
+        "Rotate maize with legumes/non-cereals.",
+        "Use certified seed of locally adapted hybrids.",
+        "Avoid overcrowding plants."
+      ],
+      "long_term_management": [
+        "Follow soil-test-based nutrition and post-harvest residue management."
+      ],
+      "monitoring_guidance": "Walk the field diagonally every 7–10 days from vegetative growth through tasseling.",
+      "when_to_consult_experts": "Consult your KVK if streaking, whorl damage, stalk rot, or cob defects appear.",
+      "source_references": [
+        "ICAR – Indian Institute of Maize Research (IIMR)",
+        "Krishi Vigyan Kendra (KVK) crop protection advisories, MoA&FW, GoI",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 11,
+      "class_name": "Grape___Black_rot",
+      "crop_name": "Grape",
+      "disease_name": "Black Rot",
+      "disease_status": "diseased",
+      "overview": "Fungal disease of grapevine causing reddish-brown circular leaf spots studded with tiny black dots and hard shriveled black mummified berries.",
+      "common_symptoms": [
+        "Circular reddish-brown/tan leaf spots with narrow dark borders.",
+        "Pinhead-sized black dots (pycnidia) arranged near spot edges.",
+        "Berries turning brown then shriveling into wrinkled black mummies."
+      ],
+      "common_causes": [
+        "Guignardia bidwellii surviving in mummified berries and cane lesions."
+      ],
+      "pathogen_information": "Fungus: Guignardia bidwellii (syn. Phyllosticta ampelicida). Overwinters in mummified berries.",
+      "favorable_conditions": "Warm wet weather (20–27°C) with prolonged rain/dew during active shoot growth and berry set.",
+      "spread_information": "Rain splash and wind carry spores from mummies and tendrils to young leaves and clusters.",
+      "immediate_management": [
+        "Remove and destroy mummified berries from vines and ground.",
+        "Thin crowded shoots to expose clusters to sun and air.",
+        "Control under-trellis weeds."
+      ],
+      "preventive_measures": [
+        "Thorough dormant pruning and vineyard sanitation.",
+        "Proper vine spacing and drip irrigation (avoid overhead watering)."
+      ],
+      "long_term_management": [
+        "Pair strict mummy removal with canopy airflow and ICAR-NRCG weather-guided advisory schedules."
+      ],
+      "monitoring_guidance": "Scout young leaves and pre-bloom clusters weekly after warm rain events; look for tiny black dots inside spots.",
+      "when_to_consult_experts": "Consult your KVK or ICAR-NRC for Grapes (Pune) before applying targeted treatments.",
+      "source_references": [
+        "ICAR – National Research Centre for Grapes (NRCG), Pune",
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "American Phytopathological Society (APS) Compendium resources",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 12,
+      "class_name": "Grape___Esca_(Black_Measles)",
+      "crop_name": "Grape",
+      "disease_name": "Esca (Black Measles)",
+      "disease_status": "diseased",
+      "overview": "Complex grapevine trunk/wood fungal disease producing 'tiger-stripe' yellowing/reddening between green leaf veins and dark speckling on berries.",
+      "common_symptoms": [
+        "Tiger-stripe yellow (white grapes) or reddish-brown (dark grapes) bands between green leaf veins.",
+        "Small purplish-brown speckles on berry skin ('black measles').",
+        "Cordon decline or sudden shoot wilting in hot dry spells."
+      ],
+      "common_causes": [
+        "Wood-decay fungi entering mainly through large pruning wounds."
+      ],
+      "pathogen_information": "Wood-rotting fungal complex including Phaeomoniella chlamydospora, Phaeoacremonium spp., and Fomitiporia mediterranea.",
+      "favorable_conditions": "Infection enters fresh wounds during wet weather; leaf symptoms intensify in hot sunny water-stressed periods.",
+      "spread_information": "Wind/rain spores reach pruning wounds; also moves via contaminated shears or infected planting material.",
+      "immediate_management": [
+        "Tag affected vines and prune them last.",
+        "Disinfect pruning shears between vines.",
+        "Remove dead cordons/vines away from the vineyard."
+      ],
+      "preventive_measures": [
+        "Use certified disease-free planting stock.",
+        "Prune during dry weather.",
+        "Avoid unnecessary large pruning wounds."
+      ],
+      "long_term_management": [
+        "Reduce vine stress via balanced irrigation and specialist-guided trunk renewal. Foliar sprays do not cure internal trunk decay."
+      ],
+      "monitoring_guidance": "Survey vineyards mid-to-late summer for tiger-striped leaves and berry speckles; track tagged vines across years.",
+      "when_to_consult_experts": "Consult ICAR-NRC for Grapes, SAU plant pathologist, or KVK promptly for lab confirmation and trunk management.",
+      "source_references": [
+        "ICAR – National Research Centre for Grapes (NRCG), Pune",
+        "UC Statewide IPM Program (ipm.ucanr.edu)",
+        "American Phytopathological Society (APS) Compendium resources",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 13,
+      "class_name": "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)",
+      "crop_name": "Grape",
+      "disease_name": "Isariopsis Leaf Blight (Leaf Spot)",
+      "disease_status": "diseased",
+      "overview": "Fungal disease producing irregular dark brown/reddish-purple spots on grape leaves, leading to premature defoliation if severe.",
+      "common_symptoms": [
+        "Irregular dark brown or reddish-brown spots on older and mid-canopy leaves.",
+        "Yellow halos and dark olive-gray fungal growth underneath in humid weather.",
+        "Merging spots causing scorched edges and early leaf drop."
+      ],
+      "common_causes": [
+        "Pseudocercospora vitis surviving on fallen diseased grape leaves."
+      ],
+      "pathogen_information": "Fungus: Pseudocercospora vitis (syn. Isariopsis clavispora). Persists in fallen leaf debris.",
+      "favorable_conditions": "Warm humid weather, frequent rains, shaded dense canopies, and poor airflow.",
+      "spread_information": "Rain splash and wind disperse spores from leaf lesions to nearby foliage.",
+      "immediate_management": [
+        "Collect and destroy severely fallen leaves.",
+        "Thin dense shoots to improve airflow and sun.",
+        "Control under-trellis weeds."
+      ],
+      "preventive_measures": [
+        "Use recommended spacing, pruning, and drip irrigation.",
+        "Clear floor leaf litter after harvest/pruning.",
+        "Maintain balanced vine nutrition."
+      ],
+      "long_term_management": [
+        "Monitor seasonally after monsoon/wet spells and follow ICAR-NRCG / SAU integrated grape disease schedules."
+      ],
+      "monitoring_guidance": "Inspect mature lower and interior leaves every 7–10 days during warm humid periods.",
+      "when_to_consult_experts": "Consult your KVK, Horticulture Officer, or ICAR-NRCG (Pune) if blight spreads rapidly across the canopy.",
+      "source_references": [
+        "ICAR – National Research Centre for Grapes (NRCG), Pune",
+        "ICAR – Indian Council of Agricultural Research (icar.org.in) & SAU extension advisories",
+        "American Phytopathological Society (APS) Compendium resources",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 14,
+      "class_name": "Grape___healthy",
+      "crop_name": "Grape",
+      "disease_name": "Healthy Leaf",
+      "disease_status": "healthy",
+      "overview": "The analyzed grape leaf shows normal lobed shape and uniform green color without tracked black-rot, Esca, or Isariopsis leaf blight patterns.",
+      "common_symptoms": [
+        "Uniform healthy green blade with clean serrated margins.",
+        "No necrotic brown spots or tiger-stripe interveinal bands."
+      ],
+      "common_causes": [
+        "No disease symptoms detected by the model."
+      ],
+      "pathogen_information": "No pathogen detected across tracked grape classes (Black Rot, Esca, Isariopsis Leaf Blight).",
+      "favorable_conditions": "Full sun, well-drained soil, drip irrigation, and open canopy ventilation.",
+      "spread_information": "Not applicable — healthy foliage does not spread disease.",
+      "immediate_management": [
+        "Continue balanced drip irrigation and canopy maintenance.",
+        "Watch manually for downy/powdery mildew or mites (outside this model's 4 grape classes)."
+      ],
+      "preventive_measures": [
+        "Prune cleanly in dry weather and remove fallen debris.",
+        "Follow soil-test-based nutrition."
+      ],
+      "long_term_management": [
+        "Maintain seasonal scouting logs around flowering, fruit set, and veraison."
+      ],
+      "monitoring_guidance": "Check mature and young leaves weekly during humid weather.",
+      "when_to_consult_experts": "Consult KVK or ICAR-NRCG if oily yellow spots (downy mildew), white powdery coating, or berry cracking appear.",
+      "source_references": [
+        "ICAR – National Research Centre for Grapes (NRCG), Pune",
+        "Krishi Vigyan Kendra (KVK) crop protection advisories, MoA&FW, GoI",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 15,
+      "class_name": "Orange___Haunglongbing_(Citrus_greening)",
+      "crop_name": "Orange (Citrus)",
+      "disease_name": "Huanglongbing (Citrus Greening / HLB)",
+      "disease_status": "diseased",
+      "overview": "Serious, incurable bacterial disease of citrus transmitted by citrus psyllids, causing asymmetric blotchy leaf mottling, tree decline, and bitter lopsided fruit.",
+      "common_symptoms": [
+        "Asymmetric 'blotchy mottle' yellowing that does NOT mirror across the leaf midrib.",
+        "Pale yellow shoots contrasting against greener canopy.",
+        "Small, lopsided, bitter fruits staying green at the bottom with aborted dark seeds."
+      ],
+      "common_causes": [
+        "Phloem-limited bacterium Candidatus Liberibacter asiaticus transmitted by Asian citrus psyllid (Diaphorina citri) or infected budwood."
+      ],
+      "pathogen_information": "Bacterium: Candidatus Liberibacter asiaticus. Vector: Asian citrus psyllid (Diaphorina citri). No proven curative field treatment exists.",
+      "favorable_conditions": "Active new flush growth attracts psyllids that transmit the bacterium; warm climates favor rapid vector breeding.",
+      "spread_information": "Transmitted by infected citrus psyllids feeding on tender flush shoots and by grafting with infected budwood.",
+      "immediate_management": [
+        "Do NOT rely on unverified cures — request PCR lab confirmation promptly.",
+        "Never take budwood/cuttings from symptomatic trees.",
+        "Follow ICAR-CCRI / KVK advisories on psyllid vector monitoring and tree management."
+      ],
+      "preventive_measures": [
+        "Plant only certified disease-free budlings from insect-proof screenhouses.",
+        "Monitor new flushes closely for citrus psyllids.",
+        "Inspect nearby Rutaceae host plants around nurseries."
+      ],
+      "long_term_management": [
+        "Area-wide HLB strategy: clean nursery stock, psyllid monitoring, prompt removal of lab-confirmed severely infected trees, and supportive nutrition for healthy blocks."
+      ],
+      "monitoring_guidance": "Inspect leaves every 2–4 weeks for asymmetric blotchy mottle (note: zinc deficiency is symmetrical across the midrib). Tap tender shoots onto white card to detect psyllids.",
+      "when_to_consult_experts": "URGENT: Consult ICAR-CCRI (Nagpur), KVK, or District Horticulture Officer immediately for PCR confirmation before removing trees.",
+      "source_references": [
+        "ICAR – Central Citrus Research Institute (CCRI), Nagpur",
+        "UC Statewide IPM Program (ipm.ucanr.edu)",
+        "American Phytopathological Society (APS) Compendium resources",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 16,
+      "class_name": "Peach___Bacterial_spot",
+      "crop_name": "Peach",
+      "disease_name": "Bacterial Spot",
+      "disease_status": "diseased",
+      "overview": "Bacterial disease of peach leaves, fruit, and twigs forming small angular purple-brown spots whose centers often drop out ('shot-hole').",
+      "common_symptoms": [
+        "Tiny angular water-soaked spots (often near tips/margins) turning purple-brown.",
+        "Dead centers dropping out to leave ragged shot-hole perforations.",
+        "Early leaf drop and small sunken pitted fruit spots."
+      ],
+      "common_causes": [
+        "Xanthomonas arboricola pv. pruni entering through stomata and wind/sand micro-wounds."
+      ],
+      "pathogen_information": "Bacterium: Xanthomonas arboricola pv. pruni. Overwinters in twig cankers and buds.",
+      "favorable_conditions": "Warm humid weather (24–30°C), frequent rainstorms, wind-blown sand injury, and stressed sandy soils.",
+      "spread_information": "Wind-driven rain splashes bacteria from twig lesions onto emerging leaves and fruit.",
+      "immediate_management": [
+        "Avoid overhead watering and keep canopy well-ventilated.",
+        "Prune visibly cankered twigs during dry dormant weather.",
+        "Avoid working in trees when foliage is wet."
+      ],
+      "preventive_measures": [
+        "Plant tolerant peach cultivars.",
+        "Maintain windbreaks to reduce sand-blasting leaf injury.",
+        "Avoid excess nitrogen fertilization."
+      ],
+      "long_term_management": [
+        "Pair cultivar resistance, wind protection, soil organic matter care, and extension-guided preventive timing."
+      ],
+      "monitoring_guidance": "Inspect leaf tips and shaded lower leaves after warm rainstorms for angular vein-limited lesions.",
+      "when_to_consult_experts": "Consult your KVK or Horticulture Officer if defoliation accelerates or fruit pitting reduces marketability.",
+      "source_references": [
+        "ICAR – Indian Council of Agricultural Research (icar.org.in) & SAU extension advisories",
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "American Phytopathological Society (APS) Compendium resources",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 17,
+      "class_name": "Peach___healthy",
+      "crop_name": "Peach",
+      "disease_name": "Healthy Leaf",
+      "disease_status": "healthy",
+      "overview": "The analyzed peach leaf shows normal lance shape and even green color without angular bacterial spots or shot-hole damage.",
+      "common_symptoms": [
+        "Uniform green narrow blade with smooth intact margins.",
+        "No dark purple angular spots or perforations."
+      ],
+      "common_causes": [
+        "No disease symptoms detected by the model."
+      ],
+      "pathogen_information": "No pathogen detected across tracked peach classes (Bacterial Spot vs. Healthy).",
+      "favorable_conditions": "Full sun, well-drained soil, moderate moisture, and open pruning.",
+      "spread_information": "Not applicable — healthy foliage does not spread disease.",
+      "immediate_management": [
+        "Continue base irrigation and weed control.",
+        "Check undersides for mites, aphids, or leaf curl."
+      ],
+      "preventive_measures": [
+        "Prune annually for sunlight and airflow.",
+        "Apply balanced soil-test-based nutrition and clean autumn sanitation."
+      ],
+      "long_term_management": [
+        "Scout regularly from bloom through harvest and record tree vigor yearly."
+      ],
+      "monitoring_guidance": "Inspect leaves and twigs every 1–2 weeks, especially after rainstorms.",
+      "when_to_consult_experts": "Consult your KVK if thickened puckered leaf curl, gummosis, or fruit rot appear.",
+      "source_references": [
+        "ICAR – Indian Council of Agricultural Research (icar.org.in) & SAU extension advisories",
+        "Krishi Vigyan Kendra (KVK) crop protection advisories, MoA&FW, GoI",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 18,
+      "class_name": "Pepper,_bell___Bacterial_spot",
+      "crop_name": "Bell Pepper (Capsicum)",
+      "disease_name": "Bacterial Spot",
+      "disease_status": "diseased",
+      "overview": "Major bacterial disease of capsicum/bell pepper causing water-soaked dark greasy leaf spots, heavy leaf drop, and raised scabby fruit blemishes.",
+      "common_symptoms": [
+        "Small irregular water-soaked dark spots on leaf undersides turning dark brown/black on top.",
+        "Yellow halos followed by yellowing and early leaf drop (exposing fruit to sunscald).",
+        "Raised rough blister-like brown scabs on fruit."
+      ],
+      "common_causes": [
+        "Xanthomonas spp. bacteria introduced via infected seed, transplants, or infested crop residue."
+      ],
+      "pathogen_information": "Bacteria: Xanthomonas spp. complex (e.g., X. euvesicatoria, X. perforans, X. gardneri). Survives on seeds, volunteers, and debris.",
+      "favorable_conditions": "Warm weather (24–30°C), high humidity, frequent rain, overhead watering, and crowded polyhouse canopies.",
+      "spread_information": "Spreads rapidly via rain splash, sprinklers, hands, tools, and handling wet plants.",
+      "immediate_management": [
+        "Do not handle, stake, or prune plants when foliage is wet.",
+        "Remove severely infected lower leaves and volunteer plants.",
+        "Switch from overhead watering to drip/furrow irrigation."
+      ],
+      "preventive_measures": [
+        "Use certified disease-free seed and inspected healthy transplants.",
+        "Rotate away from tomato, chili, and brinjal for 2–3 years.",
+        "Maintain wide spacing and good polyhouse ventilation."
+      ],
+      "long_term_management": [
+        "Combine resistant/tolerant hybrids, strict nursery hygiene, drip irrigation, and post-harvest residue destruction."
+      ],
+      "monitoring_guidance": "Scout nursery seedlings and lower leaves twice weekly during warm rainy spells; inspect leaf undersides first.",
+      "when_to_consult_experts": "Consult your KVK or ICAR-IIHR if spots spread rapidly on seedlings/fruit (bacterial resistance is common, so confirm before any spray).",
+      "source_references": [
+        "ICAR – Indian Institute of Horticultural Research (IIHR), Bengaluru",
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "UC Statewide IPM Program (ipm.ucanr.edu)",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 19,
+      "class_name": "Pepper,_bell___healthy",
+      "crop_name": "Bell Pepper (Capsicum)",
+      "disease_name": "Healthy Leaf",
+      "disease_status": "healthy",
+      "overview": "The analyzed bell pepper leaf shows smooth uniform green tissue with no dark water-soaked bacterial spots or yellowing halos.",
+      "common_symptoms": [
+        "Even glossy green blade with intact margins.",
+        "No greasy spots, yellow halos, or necrotic blotches."
+      ],
+      "common_causes": [
+        "No disease symptoms detected by the model."
+      ],
+      "pathogen_information": "No pathogen detected across tracked bell pepper classes (Bacterial Spot vs. Healthy).",
+      "favorable_conditions": "Warm sunlit conditions, well-drained soil, drip irrigation, and good ventilation.",
+      "spread_information": "Not applicable — healthy foliage does not spread disease.",
+      "immediate_management": [
+        "Continue drip irrigation and check leaf undersides for thrips, mites, or whiteflies."
+      ],
+      "preventive_measures": [
+        "Use certified seed and healthy transplants.",
+        "Rotate solanaceous crops (chili, tomato, brinjal, potato) for 2–3 years.",
+        "Keep polyhouses/fields well ventilated."
+      ],
+      "long_term_management": [
+        "Maintain balanced calcium/potash/micronutrient nutrition based on soil tests."
+      ],
+      "monitoring_guidance": "Inspect tender tips and leaf undersides weekly for early leaf curl, viruses, or bacterial spots.",
+      "when_to_consult_experts": "Consult your KVK if curling, mottling, wilting, or fruit rot appear (model only classifies Bacterial Spot vs. Healthy for bell pepper).",
+      "source_references": [
+        "ICAR – Indian Institute of Horticultural Research (IIHR), Bengaluru",
+        "Krishi Vigyan Kendra (KVK) crop protection advisories, MoA&FW, GoI",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 20,
+      "class_name": "Potato___Early_blight",
+      "crop_name": "Potato",
+      "disease_name": "Early Blight",
+      "disease_status": "diseased",
+      "overview": "Common fungal leaf disease of potato producing dark brown circular lesions with concentric 'target-board' rings, typically starting on older lower leaves.",
+      "common_symptoms": [
+        "Small dark brown spots enlarging into concentric 'bull's-eye' or target-board rings.",
+        "Yellow halos around spots; older lower leaves yellow and dry up early.",
+        "Dark sunken leathery lesions on tubers if exposed at harvest."
+      ],
+      "common_causes": [
+        "Alternaria solani fungus surviving in crop debris, soil, and volunteer solanaceous hosts."
+      ],
+      "pathogen_information": "Fungus: Alternaria solani (and sometimes A. alternata). Overwinters on infected foliage debris and tubers.",
+      "favorable_conditions": "Warm temperatures (24–29°C), alternating wet/dry cycles, heavy dew, and nitrogen-stressed or aging plants.",
+      "spread_information": "Wind and rain splash move spores from lower older leaves upward and across neighboring fields.",
+      "immediate_management": [
+        "Remove heavily diseased lower leaves in small plots.",
+        "Avoid overhead sprinkler watering late in the day.",
+        "Ensure plants are not stressed by drought or low nitrogen/potash."
+      ],
+      "preventive_measures": [
+        "Plant certified disease-free seed tubers.",
+        "Rotate potato away from tomato/brinjal/potato for 2–3 years.",
+        "Maintain proper spacing and ridge drainage; remove haulm debris after harvest."
+      ],
+      "long_term_management": [
+        "Integrate tolerant varieties (consult ICAR-CPRI Shimla), crop rotation, balanced nutrition, and timely extension-based monitoring."
+      ],
+      "monitoring_guidance": "Scout lower mature leaves weekly from mid-vegetative growth through bulking. Target-board rings distinguish Early Blight from water-soaked fuzzy Late Blight.",
+      "when_to_consult_experts": "Consult your KVK or ICAR-Central Potato Research Institute (CPRI) if lesions rapidly move to middle/upper canopy or to confirm Early vs. Late Blight.",
+      "source_references": [
+        "ICAR – Central Potato Research Institute (CPRI), Shimla",
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "UC Statewide IPM Program (ipm.ucanr.edu)",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 21,
+      "class_name": "Potato___Late_blight",
+      "crop_name": "Potato",
+      "disease_name": "Late Blight",
+      "disease_status": "diseased",
+      "overview": "Highly destructive oomycete disease of potato (and tomato) that causes rapid water-soaked dark blotches, white fuzzy growth underneath in wet weather, and fast crop collapse.",
+      "common_symptoms": [
+        "Irregular pale-green to dark water-soaked lesions starting near leaf tips or margins.",
+        "Delicate white powdery/cottony growth on leaf undersides during cool humid mornings.",
+        "Dark stem lesions, foul odor in wet decay, and reddish-brown dry rot beneath tuber skin."
+      ],
+      "common_causes": [
+        "Phytophthora infestans (oomycete water mold) introduced via infected seed tubers, volunteer plants, or wind-borne spores."
+      ],
+      "pathogen_information": "Oomycete (water mold): Phytophthora infestans. NOT a true fungus — spreads explosively in cool wet weather.",
+      "favorable_conditions": "Cool-to-moderate temperatures (12–20°C), high humidity (>85–90%), fog, drizzle, and persistent leaf wetness.",
+      "spread_information": "Wind carries sporangia kilometers between fields; rain washes spores down onto tubers in soil.",
+      "immediate_management": [
+        "URGENT: Inspect surrounding plants immediately; rogue and bury/bag isolated early foci in small plots.",
+        "Stop overhead irrigation and avoid walking through wet infected fields.",
+        "Check ICAR-CPRI / local KVK late-blight forecast bulletins immediately before choosing any approved crop protection action."
+      ],
+      "preventive_measures": [
+        "Plant ONLY certified disease-free seed tubers from reliable sources.",
+        "Use resistant/tolerant potato cultivars recommended for your state (e.g., Kufri varieties via CPRI).",
+        "Destroy cull piles and volunteer potato/tomato plants; practice proper earthing-up to protect tubers."
+      ],
+      "long_term_management": [
+        "Combine CPRI late-blight forecasting advisories (e.g., Indo-Blightcast), resistant varieties, high ridges, and prompt haulm cutting before harvest if foliage is infected."
+      ],
+      "monitoring_guidance": "Scout daily/every 2–3 days during cool foggy/drizzly spells. Check leaf undersides at dawn for white fuzzy ring around dark water-soaked spots.",
+      "when_to_consult_experts": "URGENT: Contact your local KVK, District Agriculture Officer, or ICAR-CPRI immediately upon suspecting Late Blight — rapid community-level spread can destroy entire fields within days.",
+      "source_references": [
+        "ICAR – Central Potato Research Institute (CPRI), Shimla",
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "UC Statewide IPM Program (ipm.ucanr.edu)",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 22,
+      "class_name": "Potato___healthy",
+      "crop_name": "Potato",
+      "disease_name": "Healthy Leaf",
+      "disease_status": "healthy",
+      "overview": "The analyzed potato leaf appears healthy and uniform with no visible concentric target-board early-blight spots or water-soaked late-blight blotches.",
+      "common_symptoms": [
+        "Even green leaf surface with intact veins and margins.",
+        "No dark concentric rings, water-soaked margins, or pale fuzz underneath."
+      ],
+      "common_causes": [
+        "No disease symptoms detected by the model."
+      ],
+      "pathogen_information": "No pathogen detected across tracked potato classes (Early Blight, Late Blight).",
+      "favorable_conditions": "Cool-to-mild weather, well-drained ridged soil, steady moisture, and full sun.",
+      "spread_information": "Not applicable — healthy foliage does not spread disease.",
+      "immediate_management": [
+        "Maintain regular soil moisture without waterlogging ridges.",
+        "Check lower leaf undersides routinely during cool humid weather."
+      ],
+      "preventive_measures": [
+        "Use certified seed tubers and rotate away from solanaceous crops for 2–3 years.",
+        "Maintain proper earthing-up and good field drainage."
+      ],
+      "long_term_management": [
+        "Follow ICAR-CPRI weather-based late-blight advisories throughout the cropping season."
+      ],
+      "monitoring_guidance": "Scout weekly during normal weather and every 2–3 days during cool foggy/cloudy conditions.",
+      "when_to_consult_experts": "Consult your KVK or ICAR-CPRI if mosaic mottling, leaf roll, wilting, or tuber rot appear.",
+      "source_references": [
+        "ICAR – Central Potato Research Institute (CPRI), Shimla",
+        "Krishi Vigyan Kendra (KVK) crop protection advisories, MoA&FW, GoI",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 23,
+      "class_name": "Raspberry___healthy",
+      "crop_name": "Raspberry",
+      "disease_name": "Healthy Leaf",
+      "disease_status": "healthy",
+      "overview": "The analyzed raspberry leaf appears healthy with uniform green color and serrated margins.",
+      "common_symptoms": [
+        "Clean bright-to-medium green foliage with crisp toothed edges.",
+        "No severe necrosis, rust pustules, or leaf curl."
+      ],
+      "common_causes": [
+        "No disease symptoms detected by the model."
+      ],
+      "pathogen_information": "No pathogen detected. Note: this 38-class model contains ONLY a healthy class for raspberry and cannot classify raspberry diseases.",
+      "favorable_conditions": "Well-drained loamy soil, full sun, good air movement, and drip irrigation.",
+      "spread_information": "Not applicable — healthy tissue does not transmit disease.",
+      "immediate_management": [
+        "Maintain base watering and keep canes tied/supported for good airflow."
+      ],
+      "preventive_measures": [
+        "Remove spent fruiting canes cleanly after harvest.",
+        "Keep weeds down around cane bases.",
+        "Avoid wetting foliage in late afternoon."
+      ],
+      "long_term_management": [
+        "Inspect manually for cane blights, leaf spots, and spider mites because this model has no raspberry disease classes."
+      ],
+      "monitoring_guidance": "Check both leaf surfaces and cane bases every 1–2 weeks.",
+      "when_to_consult_experts": "Consult a horticulturist or diagnostic lab if orange rust, cane lesions, or mosaic yellowing develop.",
+      "source_references": [
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "UC Statewide IPM Program (ipm.ucanr.edu)",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 24,
+      "class_name": "Soybean___healthy",
+      "crop_name": "Soybean",
+      "disease_name": "Healthy Leaf",
+      "disease_status": "healthy",
+      "overview": "The analyzed soybean leaf appears uniformly green and healthy with intact margins.",
+      "common_symptoms": [
+        "Even green trifoliate leaf surface without visible rust pustules, mosaic distortion, or dark blight spots."
+      ],
+      "common_causes": [
+        "No disease symptoms detected by the model."
+      ],
+      "pathogen_information": "No pathogen detected. Note: this 38-class model contains ONLY a healthy class for soybean and cannot classify soybean diseases.",
+      "favorable_conditions": "Warm sunlit conditions, well-drained soil, balanced phosphorus/potash/sulfur, and good row airflow.",
+      "spread_information": "Not applicable — healthy foliage does not spread disease.",
+      "immediate_management": [
+        "Maintain good field drainage and routine weed/pest scouting."
+      ],
+      "preventive_measures": [
+        "Use certified seed with recommended Rhizobium inoculation.",
+        "Rotate soybean with cereals like maize or wheat.",
+        "Avoid standing water in fields during monsoon."
+      ],
+      "long_term_management": [
+        "Inspect manually for yellow mosaic virus (YMV), soybean rust, or bacterial pustule since this model has no soybean disease classes."
+      ],
+      "monitoring_guidance": "Scout weekly during flowering and pod-filling stages, checking both upper and lower leaf surfaces.",
+      "when_to_consult_experts": "Consult your KVK or ICAR-Indian Institute of Soybean Research (IISR, Indore) if yellowing mosaic, rust pustules, or leaf spots appear.",
+      "source_references": [
+        "ICAR – Indian Institute of Soybean Research (IISR), Indore",
+        "Krishi Vigyan Kendra (KVK) crop protection advisories, MoA&FW, GoI",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 25,
+      "class_name": "Squash___Powdery_mildew",
+      "crop_name": "Squash (Cucurbit)",
+      "disease_name": "Powdery Mildew",
+      "disease_status": "diseased",
+      "overview": "Very common fungal disease of squash and cucurbits forming white dusty powdery patches on leaves and stems, causing premature yellowing and lower yield.",
+      "common_symptoms": [
+        "White powdery talcum-like spots starting on older lower leaves (both upper and lower surfaces).",
+        "Spots expanding to cover the whole leaf, turning foliage yellow, brittle, and brown.",
+        "Premature leaf death exposing developing squash fruits to sunscald."
+      ],
+      "common_causes": [
+        "Obligate fungi Podosphaera xanthii (most common) or Golovinomyces cichoracearum."
+      ],
+      "pathogen_information": "Fungi: Podosphaera xanthii / Golovinomyces cichoracearum. Require living host tissue to grow.",
+      "favorable_conditions": "Warm dry days (20–27°C), cool humid nights, dense shaded foliage, and high relative humidity — can thrive even without rain.",
+      "spread_information": "Airborne spores travel readily by wind across fields and kitchen gardens.",
+      "immediate_management": [
+        "Remove and discard heavily whitened older leaves to slow spore spread.",
+        "Improve airflow around plants by clearing weeds and avoiding crowding.",
+        "Water at the soil base rather than wetting leaves."
+      ],
+      "preventive_measures": [
+        "Choose powdery-mildew-resistant squash/cucurbit varieties.",
+        "Ensure generous plant spacing and full morning sunlight.",
+        "Clear all cucurbit crop debris after harvest."
+      ],
+      "long_term_management": [
+        "Combine resistant varieties, spacing, balanced nutrition, and early detection; avoid repeatedly using the same mode of action."
+      ],
+      "monitoring_guidance": "Inspect both upper and lower surfaces of older shaded leaves weekly once vining and fruiting begin.",
+      "when_to_consult_experts": "Consult your KVK or local Horticulture Officer if powdery growth spreads rapidly onto young leaves/stems before fruit maturity.",
+      "source_references": [
+        "ICAR – Indian Institute of Vegetable Research (IIVR), Varanasi",
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "UC Statewide IPM Program (ipm.ucanr.edu)",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 26,
+      "class_name": "Strawberry___Leaf_scorch",
+      "crop_name": "Strawberry",
+      "disease_name": "Leaf Scorch",
+      "disease_status": "diseased",
+      "overview": "Fungal disease of strawberry causing numerous dark purple-to-reddish blotches that merge until leaves appear dried and 'scorched'.",
+      "common_symptoms": [
+        "Many small irregular dark purple/reddish-purple spots scattered on upper leaf surfaces (usually lacking gray-white centers).",
+        "Spots merging into purplish-brown blotches.",
+        "Margins curling upward and turning crisp/scorched brown in heavy attacks."
+      ],
+      "common_causes": [
+        "Diplocarpon earliana fungus surviving on living/dead strawberry leaf tissue."
+      ],
+      "pathogen_information": "Fungus: Diplocarpon earliana (ascomycete). Overwinters in infected leaves and petioles.",
+      "favorable_conditions": "Warm-to-cool wet weather (15–25°C), frequent rain or overhead watering, and crowded runner beds.",
+      "spread_information": "Rain splash and overhead irrigation carry spores from infected leaves to healthy young foliage and petioles.",
+      "immediate_management": [
+        "Remove and destroy heavily scorched dead leaves.",
+        "Stop overhead sprinkling and switch to drip irrigation.",
+        "Thin overcrowded beds/runners to improve air circulation."
+      ],
+      "preventive_measures": [
+        "Start beds with certified disease-free strawberry runners.",
+        "Select tolerant cultivars where available.",
+        "Apply clean straw/plastic mulch to minimize soil/leaf splash."
+      ],
+      "long_term_management": [
+        "Practice post-harvest renovation cleanup, regular leaf sanitation, and crop rotation every few seasons."
+      ],
+      "monitoring_guidance": "Inspect mature leaves weekly during wet spring/autumn periods; distinguish from Leaf Spot (which has distinct grayish-white centers with purple borders).",
+      "when_to_consult_experts": "Consult your KVK or Horticulture Officer if scorching hits young crown leaves or weakens flowering/fruiting.",
+      "source_references": [
+        "ICAR – Indian Council of Agricultural Research (icar.org.in) & SAU extension advisories",
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "American Phytopathological Society (APS) Compendium resources",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 27,
+      "class_name": "Strawberry___healthy",
+      "crop_name": "Strawberry",
+      "disease_name": "Healthy Leaf",
+      "disease_status": "healthy",
+      "overview": "The analyzed strawberry leaf shows normal trifoliate green color and toothed edges with no purple leaf-scorch blotches.",
+      "common_symptoms": [
+        "Uniform fresh green blade with crisp serrated margins.",
+        "No irregular dark purple blotches or scorched curling edges."
+      ],
+      "common_causes": [
+        "No disease symptoms detected by the model."
+      ],
+      "pathogen_information": "No pathogen detected across tracked strawberry classes (Leaf Scorch vs. Healthy).",
+      "favorable_conditions": "Full sun, well-drained soil/substrate, clean mulch, drip irrigation, and good airflow.",
+      "spread_information": "Not applicable — healthy foliage does not spread disease.",
+      "immediate_management": [
+        "Maintain steady drip moisture and remove spent older leaves during routine care."
+      ],
+      "preventive_measures": [
+        "Use certified clean runners and clean mulch to avoid soil splash.",
+        "Avoid evening overhead watering and overcrowded beds."
+      ],
+      "long_term_management": [
+        "Rotate strawberry plots periodically and inspect crowns/roots manually for wilt or gray mold."
+      ],
+      "monitoring_guidance": "Check leaf tops and undersides every 1–2 weeks, especially after wet spells.",
+      "when_to_consult_experts": "Consult your KVK if gray fuzzy fruit mold, white powdery coating, or sudden wilting occur (outside this model's 2 strawberry classes).",
+      "source_references": [
+        "ICAR – Indian Council of Agricultural Research (icar.org.in) & SAU extension advisories",
+        "Krishi Vigyan Kendra (KVK) crop protection advisories, MoA&FW, GoI",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 28,
+      "class_name": "Tomato___Bacterial_spot",
+      "crop_name": "Tomato",
+      "disease_name": "Bacterial Spot",
+      "disease_status": "diseased",
+      "overview": "Destructive bacterial disease of tomato causing small dark greasy water-soaked leaf spots, yellowing, defoliation, and raised scabby fruit lesions.",
+      "common_symptoms": [
+        "Small (<3 mm) circular-to-irregular dark brown/black greasy spots on leaves and stems.",
+        "Yellow halos; lesions merge and leave tattered scorched foliage that drops early.",
+        "Small raised corky/scabby brown spots on green and ripening fruits."
+      ],
+      "common_causes": [
+        "Xanthomonas spp. bacteria carried on contaminated seeds, seedlings, or crop debris."
+      ],
+      "pathogen_information": "Bacteria: Xanthomonas spp. complex (X. euvesicatoria, X. perforans, X. gardneri, X. vesicatoria).",
+      "favorable_conditions": "Warm rainy weather (24–30°C), high humidity, heavy dew, overhead irrigation, and crowded canopies.",
+      "spread_information": "Splashes rapidly via rain, overhead sprinklers, hands, tools, and stakes when plants are wet.",
+      "immediate_management": [
+        "Avoid pruning, tying, or harvesting while plants are wet.",
+        "Remove and safely dispose of severely diseased lower foliage.",
+        "Switch to drip/furrow watering at the base."
+      ],
+      "preventive_measures": [
+        "Use certified disease-free seed and clean inspected nursery transplants.",
+        "Rotate tomato away from pepper, chili, potato, and brinjal for 2–3 years.",
+        "Disinfect stakes/trellis ties and tools before reuse."
+      ],
+      "long_term_management": [
+        "Combine clean seed/nurseries, wide spacing, mulching, drip irrigation, and post-harvest residue destruction."
+      ],
+      "monitoring_guidance": "Check seedlings and lower leaves twice weekly in warm wet spells; look for tiny dark water-soaked specks lacking concentric rings.",
+      "when_to_consult_experts": "Consult your KVK or ICAR-IIHR if spots spread rapidly on seedlings or fruits (bacterial resistance limits many sprays).",
+      "source_references": [
+        "ICAR – Indian Institute of Horticultural Research (IIHR), Bengaluru",
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "UC Statewide IPM Program (ipm.ucanr.edu)",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 29,
+      "class_name": "Tomato___Early_blight",
+      "crop_name": "Tomato",
+      "disease_name": "Early Blight",
+      "disease_status": "diseased",
+      "overview": "Fungal disease of tomato causing dark brown circular leaf spots with distinctive concentric 'target-board' rings, typically starting on older lower leaves.",
+      "common_symptoms": [
+        "Dark brown circular spots (often 6–12 mm) with concentric 'bull's-eye' rings.",
+        "Surrounding yellow chlorotic halo; lower older leaves turn yellow and drop upward.",
+        "Dark sunken leathery spots near the stem end of fruit and collar rot on seedlings."
+      ],
+      "common_causes": [
+        "Alternaria solani (and A. linariae) surviving in infested soil, plant debris, and volunteer weeds."
+      ],
+      "pathogen_information": "Fungus: Alternaria solani / A. linariae. Persists on crop residue and solanaceous weeds.",
+      "favorable_conditions": "Warm temperatures (24–29°C), heavy dew, intermittent rain, and stressed or aging plants.",
+      "spread_information": "Rain splash, wind, and tools carry spores from soil debris onto lower leaves and progressively upward.",
+      "immediate_management": [
+        "Prune infected bottom leaves to stop upward splash.",
+        "Stake/cage plants and mulch soil to block splash.",
+        "Water only at the base in the morning."
+      ],
+      "preventive_measures": [
+        "Use certified seed and healthy disease-free seedlings.",
+        "Rotate away from tomato/potato/brinjal/chili for 2–3 years.",
+        "Clear crop residue after harvest and control nightshade weeds."
+      ],
+      "long_term_management": [
+        "Pair resistant/tolerant hybrids (consult ICAR-IIHR / IIVR), staking, mulching, balanced NPK, and KVK-guided IPM."
+      ],
+      "monitoring_guidance": "Scout lower mature leaves weekly. Concentric target rings help distinguish Early Blight from Septoria (tiny gray-centered spots) and Late Blight (large water-soaked blotches).",
+      "when_to_consult_experts": "Consult your KVK or ICAR-IIVR/IIHR if lesions reach mid-canopy rapidly or stem/collar lesions appear.",
+      "source_references": [
+        "ICAR – Indian Institute of Vegetable Research (IIVR), Varanasi",
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "UC Statewide IPM Program (ipm.ucanr.edu)",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 30,
+      "class_name": "Tomato___Late_blight",
+      "crop_name": "Tomato",
+      "disease_name": "Late Blight",
+      "disease_status": "diseased",
+      "overview": "Rapidly spreading, destructive oomycete disease of tomato (and potato) causing greasy dark water-soaked blotches, white fuzzy growth underneath in humid weather, and firm brown fruit rot.",
+      "common_symptoms": [
+        "Large irregular pale-green to dark water-soaked blotches on leaves.",
+        "Fine white fuzzy/cottony ring on leaf undersides during cool humid mornings.",
+        "Dark brown-black stem lesions and greasy firm bronzed-brown rot on green/ripe fruits."
+      ],
+      "common_causes": [
+        "Phytophthora infestans (oomycete water mold) arriving via wind-borne spores, infected transplants, or nearby potato crops."
+      ],
+      "pathogen_information": "Oomycete (water mold): Phytophthora infestans. NOT a true fungus — spreads explosively during cool wet spells.",
+      "favorable_conditions": "Cool-to-moderate temperatures (12–20°C), humidity >85–90%, fog, cloudy drizzle, and prolonged leaf wetness.",
+      "spread_information": "Airborne spores travel long distances by wind; spreads fast between adjacent tomato and potato plots.",
+      "immediate_management": [
+        "URGENT: Isolate/bag and remove early affected leaves or plants in small plots.",
+        "Stop overhead watering and avoid handling wet plants.",
+        "Contact your local KVK immediately for timely approved protection guidance."
+      ],
+      "preventive_measures": [
+        "Inspect transplants strictly before planting.",
+        "Provide wide spacing, staking, and polyhouse/field airflow.",
+        "Avoid planting tomato directly downwind of infected potato fields."
+      ],
+      "long_term_management": [
+        "Use weather-based alert monitoring, tolerant varieties where available, sanitation, and rapid removal of post-harvest debris/volunteers."
+      ],
+      "monitoring_guidance": "Scout every 2–3 days during cool misty/rainy periods. Check leaf undersides early morning for white fuzz bordering water-soaked blotches.",
+      "when_to_consult_experts": "URGENT: Consult your KVK, District Horticulture Officer, or ICAR-IIHR/IIVR immediately — Late Blight can collapse an entire crop in under a week if unchecked.",
+      "source_references": [
+        "ICAR – Indian Institute of Horticultural Research (IIHR), Bengaluru",
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "UC Statewide IPM Program (ipm.ucanr.edu)",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 31,
+      "class_name": "Tomato___Leaf_Mold",
+      "crop_name": "Tomato",
+      "disease_name": "Leaf Mold",
+      "disease_status": "diseased",
+      "overview": "Fungal disease especially common in humid polyhouses/greenhouses, producing pale yellow patches on upper leaf surfaces with velvety olive-green to brown mold directly underneath.",
+      "common_symptoms": [
+        "Pale green or bright yellow blotches on upper leaf surfaces (no crisp dark ring).",
+        "Velvety olive-green, grayish, or brown fungal mold directly beneath each yellow patch.",
+        "Leaves curl, wither, and dry out while often remaining attached to the stem."
+      ],
+      "common_causes": [
+        "Passalora fulva (syn. Fulvia fulva / Cladosporium fulvum) thriving in stagnant humid air."
+      ],
+      "pathogen_information": "Fungus: Passalora fulva. Survives on greenhouse structures, stakes, crop debris, and occasionally seed.",
+      "favorable_conditions": "Very high relative humidity (>85%), warm temperatures (21–26°C), poor ventilation, and crowded polyhouse canopies.",
+      "spread_information": "Airborne spores disperse easily via ventilation drafts, hands, clothing, and tools.",
+      "immediate_management": [
+        "Increase ventilation/airflow immediately and prune lower crowded leaves.",
+        "Avoid late-afternoon watering that raises night humidity.",
+        "Remove and bag heavily molded leaves carefully to avoid shaking spores."
+      ],
+      "preventive_measures": [
+        "Select leaf-mold-resistant tomato hybrids for protected cultivation.",
+        "Maintain wider plant spacing and drip irrigation.",
+        "Sanitize polyhouse structures, stakes, and trays between crop cycles."
+      ],
+      "long_term_management": [
+        "Humidity control + resistant cultivars + post-cycle greenhouse sanitation are the most effective long-term defenses."
+      ],
+      "monitoring_guidance": "Inspect undersides of lower/middle leaves weekly inside polyhouses or during humid monsoon periods.",
+      "when_to_consult_experts": "Consult your KVK or protected-cultivation specialist if yellow patches spread across upper canopy despite improved ventilation.",
+      "source_references": [
+        "ICAR – Indian Institute of Vegetable Research (IIVR), Varanasi",
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "UC Statewide IPM Program (ipm.ucanr.edu)",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 32,
+      "class_name": "Tomato___Septoria_leaf_spot",
+      "crop_name": "Tomato",
+      "disease_name": "Septoria Leaf Spot",
+      "disease_status": "diseased",
+      "overview": "Very common fungal leaf disease of tomato creating numerous tiny circular spots with dark brown borders and pale gray/tan centers dotted with black specks.",
+      "common_symptoms": [
+        "Numerous small circular spots (2–5 mm) starting on oldest bottom leaves.",
+        "Distinct dark brown/black border surrounding a light gray or tan center.",
+        "Tiny pinhead black fruiting bodies (pycnidia) visible in spot centers; heavy spotting causes yellowing and drop."
+      ],
+      "common_causes": [
+        "Septoria lycopersici surviving on infected tomato debris and solanaceous weeds (e.g., horsenettle/nightshade)."
+      ],
+      "pathogen_information": "Fungus: Septoria lycopersici. Rarely infects fruit directly, but heavy defoliation causes sunscald and yield loss.",
+      "favorable_conditions": "Moderate-to-warm weather (20–25°C), high humidity, frequent rain, and prolonged leaf wetness.",
+      "spread_information": "Rain splash, overhead watering, and working among wet plants splash spores from debris up the plant.",
+      "immediate_management": [
+        "Remove lower spotted leaves promptly and mulch soil beneath plants.",
+        "Stake plants for airflow and stop overhead watering.",
+        "Avoid touching foliage while wet."
+      ],
+      "preventive_measures": [
+        "Rotate tomato away from solanaceous crops for 2–3 years.",
+        "Remove all tomato debris after harvest and control nightshade weeds.",
+        "Space plants adequately."
+      ],
+      "long_term_management": [
+        "Sanitation + mulching + crop rotation + base irrigation drastically lower recurring Septoria pressure."
+      ],
+      "monitoring_guidance": "Check older bottom leaves weekly after warm rains. Gray centers with tiny black specks distinguish Septoria from Early Blight's concentric rings.",
+      "when_to_consult_experts": "Consult your KVK or Horticulture Officer if defoliation rises rapidly past the lower third of the canopy.",
+      "source_references": [
+        "ICAR – Indian Institute of Vegetable Research (IIVR), Varanasi",
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "American Phytopathological Society (APS) Compendium resources",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 33,
+      "class_name": "Tomato___Spider_mites Two-spotted_spider_mite",
+      "crop_name": "Tomato",
+      "disease_name": "Two-Spotted Spider Mite Damage",
+      "disease_status": "diseased",
+      "overview": "Pest injury (NOT a fungal/bacterial disease) caused by microscopic sap-sucking two-spotted spider mites, creating fine yellow/white stippling, bronzing, and delicate webbing on leaves.",
+      "common_symptoms": [
+        "Tiny pale-yellow or white pinpoint speckles ('stippling') scattered on upper leaf surfaces.",
+        "Leaves gradually turn bronze, dusty-yellow, papery, and dry out.",
+        "Fine silken webbing along leaf undersides, petioles, and shoot tips during heavier infestations."
+      ],
+      "common_causes": [
+        "Infestation by the arachnid pest Tetranychus urticae feeding on plant cell sap from leaf undersides."
+      ],
+      "pathogen_information": "Arthropod pest (mite, NOT fungus/bacteria): Tetranychus urticae (Two-spotted spider mite). Visible under a 10x hand lens as tiny moving dots with two dark spots.",
+      "favorable_conditions": "Hot, dry, dusty weather (>28–30°C) with low humidity; often worsens after broad-spectrum insecticides kill natural predators.",
+      "spread_information": "Mites crawl between touching plants and disperse on wind currents, clothing, hands, and tools.",
+      "immediate_management": [
+        "Inspect leaf undersides with a magnifier to confirm live mites and webbing before acting.",
+        "In small gardens, a gentle water spray on leaf undersides helps dislodge mites and dust.",
+        "Remove heavily bronzed/webbed leaves and avoid unnecessary broad-spectrum insecticides that kill predatory mites."
+      ],
+      "preventive_measures": [
+        "Maintain consistent irrigation to avoid drought-stressed foliage.",
+        "Reduce dusty field borders and control alternate weed hosts.",
+        "Encourage beneficial predators (predatory mites, ladybird beetles)."
+      ],
+      "long_term_management": [
+        "Follow KVK/ICAR-IIHR IPM guidance prioritizing biological/selective miticide options only when economic thresholds are met; rotate modes of action."
+      ],
+      "monitoring_guidance": "Tap lower/mid leaves gently over white paper weekly during hot dry spells and look for tiny moving specks.",
+      "when_to_consult_experts": "Consult your KVK or Entomology extension specialist if webbing spreads across shoot tips or to choose selective predator-safe management.",
+      "source_references": [
+        "ICAR – Indian Institute of Horticultural Research (IIHR), Bengaluru",
+        "UC Statewide IPM Program (ipm.ucanr.edu)",
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 34,
+      "class_name": "Tomato___Target_Spot",
+      "crop_name": "Tomato",
+      "disease_name": "Target Spot",
+      "disease_status": "diseased",
+      "overview": "Fungal disease of tomato causing brown circular leaf spots with faint concentric rings and small dark sunken lesions on stems and fruit.",
+      "common_symptoms": [
+        "Small pinpoint dark-brown spots enlarging to circular lesions with light brown centers and dark borders.",
+        "Subtle concentric rings resembling Early Blight ('target spot'), sometimes with yellow halos.",
+        "Dark sunken specks/craters on developing green and ripe tomato fruits."
+      ],
+      "common_causes": [
+        "Corynespora cassiicola fungus persisting on infested plant residue and wide-host weed species."
+      ],
+      "pathogen_information": "Fungus: Corynespora cassiicola (also infects cucumber, papaya, brinjal, and soybean).",
+      "favorable_conditions": "Warm humid conditions (22–30°C), frequent rain, extended leaf wetness, and dense closed canopies.",
+      "spread_information": "Wind and rain splash move spores from infected crop residue and lower leaves through the canopy.",
+      "immediate_management": [
+        "Prune crowded lower foliage to improve air circulation.",
+        "Avoid overhead irrigation and handle plants only when dry.",
+        "Remove severely blighted lower leaves safely."
+      ],
+      "preventive_measures": [
+        "Maintain good row spacing, staking, and clean soil mulching.",
+        "Rotate crops — note C. cassiicola has a wide host range including cucurbits and soybean.",
+        "Clean crop debris thoroughly post-harvest."
+      ],
+      "long_term_management": [
+        "Combine sanitation, airflow management, rotation with non-hosts (cereals/maize), and extension-guided advisory checks."
+      ],
+      "monitoring_guidance": "Check lower shaded leaves and developing fruits weekly in warm humid weather. Lab/expert check helps separate Target Spot from Early Blight.",
+      "when_to_consult_experts": "Consult your KVK or plant pathologist if fruit lesions appear or symptoms worsen rapidly despite pruning.",
+      "source_references": [
+        "ICAR – Indian Council of Agricultural Research (icar.org.in) & SAU extension advisories",
+        "American Phytopathological Society (APS) Compendium resources",
+        "UC Statewide IPM Program (ipm.ucanr.edu)",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 35,
+      "class_name": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+      "crop_name": "Tomato",
+      "disease_name": "Tomato Yellow Leaf Curl Virus (TYLCV)",
+      "disease_status": "diseased",
+      "overview": "Serious viral disease transmitted by whiteflies, causing severe upward curling and yellowing of leaf margins, leathery crinkled foliage, and severe plant stunting with flower/fruit drop.",
+      "common_symptoms": [
+        "Strong upward curling and cupping of young leaves with bright yellow edges.",
+        "Thickened, leathery, crinkled, severely dwarfed upper foliage.",
+        "Marked plant stunting and blossom drop, greatly reducing fruit set if infected early."
+      ],
+      "common_causes": [
+        "Geminivirus (Begomovirus / TYLCV complex) transmitted by the silverleaf whitefly (Bemisia tabaci)."
+      ],
+      "pathogen_information": "Viral pathogen: Tomato yellow leaf curl virus (Begomovirus). Vector: Whitefly (Bemisia tabaci). Viruses CANNOT be cured by fungicides or bactericides.",
+      "favorable_conditions": "Warm dry weather favoring rapid whitefly breeding and open nurseries without insect-proof netting.",
+      "spread_information": "Transmitted persistently by whiteflies feeding on sap. NOT typically spread by seed or casual pruning/touching.",
+      "immediate_management": [
+        "Do NOT spray fungicides — they do not cure viruses.",
+        "Uproot and bag/destroy severely stunted infected young plants promptly to remove virus reservoirs.",
+        "Use yellow sticky traps to monitor whitefly presence around fields/polyhouses."
+      ],
+      "preventive_measures": [
+        "Grow seedlings inside 40–50 mesh insect-proof nylon net nurseries.",
+        "Plant TYLCV-tolerant/resistant tomato hybrids recommended by ICAR-IIHR / IIVR.",
+        "Control whitefly host weeds around field borders and use reflective silver mulch where practical."
+      ],
+      "long_term_management": [
+        "Integrate resistant hybrids + protected net nurseries + barrier/border crops + KVK-recommended whitefly IPM across neighboring plots."
+      ],
+      "monitoring_guidance": "Inspect young growing tips and leaf undersides weekly for whiteflies and early upward yellowing curl.",
+      "when_to_consult_experts": "Consult your KVK, Horticulture Officer, or ICAR-IIHR/IIVR promptly if whitefly counts rise or young plants show early curl across the nursery/field.",
+      "source_references": [
+        "ICAR – Indian Institute of Horticultural Research (IIHR), Bengaluru",
+        "ICAR – Indian Institute of Vegetable Research (IIVR), Varanasi",
+        "UC Statewide IPM Program (ipm.ucanr.edu)",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 36,
+      "class_name": "Tomato___Tomato_mosaic_virus",
+      "crop_name": "Tomato",
+      "disease_name": "Tomato Mosaic Virus (ToMV)",
+      "disease_status": "diseased",
+      "overview": "Highly contagious viral disease spread mainly by physical contact, hands, tools, and seed — producing light/dark green mottled mosaic patterns and distorted fern-like leaves.",
+      "common_symptoms": [
+        "Mottled light-green and dark-green 'mosaic' patches across leaves.",
+        "Narrowed, twisted, puckered, or 'shoestring/fern-like' deformed leaflets.",
+        "Mild-to-severe stunting and uneven ripening or internal browning on fruit."
+      ],
+      "common_causes": [
+        "Infection by Tomato mosaic virus (Tobamovirus) via contaminated seed, hands, tools, clothing, or tobacco/plant debris."
+      ],
+      "pathogen_information": "Viral pathogen: Tomato mosaic virus (Tobamovirus). Extremely stable — can survive for months/years on dry debris, tools, and clothing. No chemical cure exists.",
+      "favorable_conditions": "Spread increases rapidly during frequent pruning, transplanting, tying, and manual handling.",
+      "spread_information": "Transmitted mechanically through sap on hands, pruning knives, stakes, clothing, and occasionally infected seed coats.",
+      "immediate_management": [
+        "Do NOT apply fungicides — viral infections cannot be cured.",
+        "Remove and carefully bag/destroy symptomatic plants without brushing healthy plants.",
+        "Wash hands thoroughly with soap and water and disinfect tools before touching healthy plants."
+      ],
+      "preventive_measures": [
+        "Use certified virus-free seed and resistant tomato varieties (Tm-2² resistance where available).",
+        "Enforce strict hand-washing and tool sanitation in nurseries and polyhouses.",
+        "Avoid smoking/handling raw tobacco products before handling tomato seedlings (related TMV cross-risk)."
+      ],
+      "long_term_management": [
+        "Combine resistant hybrids, clean certified seed, strict hygiene protocols during transplanting/pruning, and rotation/sanitation of greenhouse equipment."
+      ],
+      "monitoring_guidance": "Inspect seedlings and new terminal leaves closely for faint light/dark mosaic mottling and narrowed leaflet tips.",
+      "when_to_consult_experts": "Consult your KVK or university virologist for confirmatory testing (ELISA/PCR) to separate ToMV from herbicide drift, TYLCV, or Cucumber Mosaic Virus.",
+      "source_references": [
+        "ICAR – Indian Institute of Vegetable Research (IIVR), Varanasi",
+        "Cornell University Plant Disease Diagnostic Clinic factsheets (cornell.edu)",
+        "UC Statewide IPM Program (ipm.ucanr.edu)",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    },
+    {
+      "class_index": 37,
+      "class_name": "Tomato___healthy",
+      "crop_name": "Tomato",
+      "disease_name": "Healthy Leaf",
+      "disease_status": "healthy",
+      "overview": "The analyzed tomato leaf appears uniformly green and vigorous with no visible spotting, blight lesions, mosaic mottling, curling, or mite stippling.",
+      "common_symptoms": [
+        "Even healthy green leaflet blades with normal shape and turgor.",
+        "No dark rings, water-soaked blotches, yellow curl, or fine white stippling."
+      ],
+      "common_causes": [
+        "No disease symptoms detected across the 9 tracked tomato disease/pest classes."
+      ],
+      "pathogen_information": "No pathogen detected across tracked tomato classes (Bacterial Spot, Early Blight, Late Blight, Leaf Mold, Septoria, Spider Mites, Target Spot, TYLCV, ToMV).",
+      "favorable_conditions": "Full sun, well-drained organic-rich soil, drip irrigation, good staking/airflow, and balanced NPK + calcium nutrition.",
+      "spread_information": "Not applicable — healthy foliage does not spread disease.",
+      "immediate_management": [
+        "Maintain steady base watering (avoid evening leaf wetting).",
+        "Check lower leaves and undersides weekly for early whiteflies, mites, or spots."
+      ],
+      "preventive_measures": [
+        "Use certified seed/healthy transplants and clean staking/mulching.",
+        "Rotate away from solanaceous crops every 2–3 years.",
+        "Wash hands and sanitize pruning tools regularly."
+      ],
+      "long_term_management": [
+        "Keep seasonal scouting records and inspect during high-risk cool/wet (blight) or hot/dry (mite/whitefly) windows."
+      ],
+      "monitoring_guidance": "Walk rows weekly inspecting oldest lower leaves (fungal spots) and newest shoot tips (viruses/pests).",
+      "when_to_consult_experts": "Consult your KVK if blossom-end rot, wilting, fruit borers, or unfamiliar leaf symptoms appear.",
+      "source_references": [
+        "ICAR – Indian Institute of Horticultural Research (IIHR), Bengaluru",
+        "ICAR – Indian Institute of Vegetable Research (IIVR), Varanasi",
+        "Krishi Vigyan Kendra (KVK) crop protection advisories, MoA&FW, GoI",
+        "PlantVillage reference taxonomy (Hughes & Salathé, 2015)"
+      ]
+    }
+  ]
+}

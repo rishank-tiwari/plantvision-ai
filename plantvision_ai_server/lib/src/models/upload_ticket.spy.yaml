@@ -1,0 +1,15 @@
+### Upload metadata issued by the server for direct Serverpod File Storage uploads.
+class: UploadTicket
+fields:
+  ### Database id of the created pending PlantScan row.
+  scanId: int?
+  ### Signed upload description consumed by Serverpod FileUploader on the client.
+  uploadDescription: String
+  ### Serverpod storage bucket id (e.g., "private").
+  storageId: String
+  ### Server-generated object path scoped to the authenticated user.
+  path: String
+  ### Maximum permitted upload size in bytes.
+  maxFileSizeBytes: int
+  ### Comma-separated allowed MIME types.
+  allowedMimeTypes: String

@@ -1,0 +1,8 @@
+### Overall health classification for a plant or scan.
+enum: HealthStatus
+values:
+  - thriving
+  - healthy
+  - needsAttention
+  - critical
+  - unknown

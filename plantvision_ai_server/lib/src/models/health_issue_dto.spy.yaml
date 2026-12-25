@@ -1,0 +1,15 @@
+### Structured visual plant health issue identified by Gemini Vision analysis.
+class: HealthIssueDto
+fields:
+  ### Concise issue title (e.g., "Possible chlorosis" or "Leaf spot lesions").
+  name: String
+  ### Issue category (disease, pest, nutrient, watering, light, physical, unknown).
+  category: String
+  ### Severity hint ("low", "moderate", "high").
+  severity: String
+  ### Visual confidence estimate (0.0-1.0).
+  confidence: double
+  ### Observed visual symptoms described from the photo.
+  symptoms: String
+  ### Safe, practical next steps for the user.
+  treatment: String

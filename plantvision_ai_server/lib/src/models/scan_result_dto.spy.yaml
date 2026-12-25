@@ -1,0 +1,19 @@
+### Full structured response for a completed or partial PlantScan.
+class: ScanResultDto
+fields:
+  ### Persisted PlantScan record (with separated ML and AI columns).
+  scan: PlantScan
+  ### Temporary download URL for the private uploaded image, if available.
+  imageUrl: String?
+  ### Parsed real predictions from the on-device ML classifier.
+  mlPredictions: List<MlPredictionDto>
+  ### Parsed structured visual health issues from Gemini Vision.
+  issues: List<HealthIssueDto>
+  ### True when real ML and Gemini AI predictions disagree meaningfully.
+  hasMlAiConflict: bool, default=false
+  ### Honest explanation shown when ML and AI disagree.
+  conflictNote: String?
+  ### True when ML or AI confidence is low, unavailable, or non-plant detected.
+  isLowConfidence: bool, default=false
+  ### Actionable warning banner text (e.g., retake photo or retry AI later).
+  warningMessage: String?

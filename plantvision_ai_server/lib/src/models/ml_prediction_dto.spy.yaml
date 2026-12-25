@@ -1,0 +1,7 @@
+### Single real prediction emitted by the on-device pretrained ML classifier.
+class: MlPredictionDto
+fields:
+  ### Model label from the bundled labels.txt (never fabricated).
+  label: String
+  ### Softmax probability in range 0.0-1.0.
+  confidence: double

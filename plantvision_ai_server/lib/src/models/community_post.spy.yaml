@@ -1,0 +1,44 @@
+### A public plant post visible in the Community Plant Gallery.
+class: CommunityPost
+table: community_post
+fields:
+  ### The authenticated author of this post.
+  authUser: module:serverpod_auth_core:AuthUser?, relation(onDelete=Cascade)
+  ### Public display name snapshot of the author.
+  authorName: String, default='Plant Enthusiast'
+  ### Optional reference to the source journal plant.
+  sourcePlantId: int?, relation(parent=plant, onDelete=SetNull)
+  ### Optional reference to the source plant scan.
+  sourceScanId: int?, relation(parent=plant_scan, onDelete=SetNull)
+  ### Serverpod storage bucket id holding the public post photo.
+  imageStorageId: String, default='public'
+  ### Public storage path for the post photo.
+  imagePath: String
+  ### Short title for the post.
+  title: String
+  ### Post caption/story shared by the author.
+  caption: String
+  ### Species label for browsing and filtering.
+  speciesName: String
+  ### Optional shared health score (0-100).
+  healthScore: int?
+  ### Optional shared health classification.
+  healthStatus: HealthStatus, default=unknown
+  ### Optional comma-separated tags (e.g., "indoor,recovery,tomato").
+  tags: String?
+  ### Cached count of likes on this post.
+  likeCount: int, default=0
+  ### Cached count of comments on this post.
+  commentCount: int, default=0
+  ### Record creation timestamp.
+  createdAt: DateTime, default=now
+  ### Last modification timestamp.
+  updatedAt: DateTime, default=now
+
+indexes:
+  community_post_created_idx:
+    fields: createdAt
+  community_post_species_idx:
+    fields: speciesName
+  community_post_auth_user_idx:
+    fields: authUserId

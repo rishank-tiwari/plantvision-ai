@@ -1,0 +1,7 @@
+### Lifecycle state of a plant scan request.
+enum: ScanStatus
+values:
+  - pendingUpload
+  - analyzing
+  - completed
+  - failed

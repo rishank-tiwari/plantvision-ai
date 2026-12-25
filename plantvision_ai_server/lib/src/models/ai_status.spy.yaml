@@ -1,0 +1,7 @@
+### Outcome of the server-side Gemini Vision analysis.
+enum: AiStatus
+values:
+  - ok
+  - unavailable
+  - rateLimited
+  - failed

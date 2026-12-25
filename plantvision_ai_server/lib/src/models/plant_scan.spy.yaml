@@ -1,0 +1,70 @@
+### A plant scan combining on-device ML identification and Gemini Vision analysis.
+class: PlantScan
+table: plant_scan
+fields:
+  ### The authenticated user who submitted this scan.
+  authUser: module:serverpod_auth_core:AuthUser?, relation(onDelete=Cascade)
+  ### Optional link to a tracked plant in the user's journal.
+  plantId: int?, relation(parent=plant, onDelete=SetNull)
+  ### Serverpod storage bucket id storing the uploaded image.
+  imageStorageId: String, default='private'
+  ### Server-scoped storage path for the uploaded leaf photo.
+  imagePath: String
+  ### Status of the on-device pretrained ML classifier.
+  mlStatus: MlStatus, default=unavailable
+  ### Identifier of the on-device ML model (e.g., MobileNetV3 / EfficientNet-Lite).
+  mlModelName: String?
+  ### Version tag of the on-device ML model.
+  mlModelVersion: String?
+  ### Top predicted label from the on-device ML classifier (null if unavailable).
+  mlTopLabel: String?
+  ### Top predicted softmax probability (0.0-1.0) from on-device ML.
+  mlConfidence: double?
+  ### JSON array of top real ML predictions [{label, confidence}].
+  mlTopPredictionsJson: String?
+  ### Status of the server-side Gemini Vision visual analysis.
+  aiStatus: AiStatus, default=unavailable
+  ### Gemini model id used for visual explanation (e.g., gemini-3.8-flash).
+  aiModelName: String?
+  ### Common species name returned or confirmed by AI visual analysis.
+  commonName: String?
+  ### Scientific name returned by AI visual analysis.
+  scientificName: String?
+  ### Botanical family returned by AI visual analysis.
+  family: String?
+  ### Whether a plant was detected in the photo.
+  isPlantDetected: bool, default=true
+  ### Health score (0-100) from AI visual health assessment.
+  healthScore: int?
+  ### Health classification from AI visual health assessment.
+  healthStatus: HealthStatus, default=unknown
+  ### Concise AI explanation of the plant and visible condition.
+  aiSummary: String?
+  ### JSON array of structured detected issues [{name, category, severity, confidence, symptoms, treatment}].
+  detectedIssuesJson: String?
+  ### AI-provided prevention and recovery guidance.
+  preventionTips: String?
+  ### Care guide: watering instructions.
+  careWatering: String?
+  ### Care guide: light requirements.
+  careLight: String?
+  ### Care guide: soil preferences.
+  careSoil: String?
+  ### Care guide: humidity guidance.
+  careHumidity: String?
+  ### Care guide: pet/human toxicity note.
+  careToxicity: String?
+  ### Optional note on blur, framing, or lighting quality.
+  imageQualityNotes: String?
+  ### Lifecycle status of this scan.
+  status: ScanStatus, default=pendingUpload
+  ### Record creation timestamp.
+  createdAt: DateTime, default=now
+  ### Last modification timestamp.
+  updatedAt: DateTime, default=now
+
+indexes:
+  plant_scan_auth_user_created_idx:
+    fields: authUserId, createdAt
+  plant_scan_plant_created_idx:
+    fields: plantId, createdAt

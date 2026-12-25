@@ -1,0 +1,6 @@
+### Outcome of the on-device pretrained ML classifier.
+enum: MlStatus
+values:
+  - ok
+  - lowConfidence
+  - unavailable

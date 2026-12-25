@@ -1,0 +1,7 @@
+### Client-safe serializable error returned by PlantVision AI endpoints.
+exception: AppException
+fields:
+  ### Machine-readable error code (e.g., INVALID_IMAGE, NOT_FOUND).
+  code: String
+  ### Safe, user-facing error message without secrets or stack traces.
+  message: String

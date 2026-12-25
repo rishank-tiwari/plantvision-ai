@@ -1,0 +1,38 @@
+### A plant tracked in a user's Smart Plant Journal.
+class: Plant
+table: plant
+fields:
+  ### The authenticated owner of this plant.
+  authUser: module:serverpod_auth_core:AuthUser?, relation(onDelete=Cascade)
+  ### User-assigned display nickname (e.g., "Kitchen Basil").
+  nickname: String
+  ### Common plant species name.
+  commonName: String
+  ### Optional scientific/botanical name.
+  scientificName: String?
+  ### Optional location label (e.g., "Balcony", "Living Room").
+  location: String?
+  ### Serverpod storage bucket id holding the cover image.
+  coverImageStorageId: String, default='private'
+  ### Storage path for the plant's cover image, if set.
+  coverImagePath: String?
+  ### Most recent health score (0-100) from a linked scan.
+  latestHealthScore: int?
+  ### Most recent health classification from a linked scan.
+  latestHealthStatus: HealthStatus, default=unknown
+  ### Target interval in days between waterings.
+  wateringIntervalDays: int, default=7
+  ### Timestamp when the plant was last watered.
+  lastWateredAt: DateTime?
+  ### Next scheduled watering timestamp.
+  nextWaterDueAt: DateTime?
+  ### Optional user care notes.
+  notes: String?
+  ### Record creation timestamp.
+  createdAt: DateTime, default=now
+  ### Last modification timestamp.
+  updatedAt: DateTime, default=now
+
+indexes:
+  plant_auth_user_updated_idx:
+    fields: authUserId, updatedAt
