@@ -6,4 +6,5 @@ export 'glass_card.dart';
 export 'glass_crop_card.dart';
 export 'glass_input.dart';
 export 'glass_section_header.dart';
+export 'glass_sidebar.dart';
 export 'glass_weather_card.dart';

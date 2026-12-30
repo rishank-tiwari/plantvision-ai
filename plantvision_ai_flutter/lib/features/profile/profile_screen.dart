@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 
 import '../../client.dart';
+import '../../core/layout/responsive.dart';
 import '../../core/theme/app_theme.dart';
 import '../../screens/sign_in_screen.dart';
 import '../../shared/widgets/glass/glass.dart';
@@ -87,6 +88,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final vp = Responsive.of(context);
+    final padH = Responsive.horizontalPadding(vp);
+    final padB = Responsive.bottomPadding(vp);
     final state = ref.watch(onboardingControllerProvider);
     final controller = ref.read(onboardingControllerProvider.notifier);
     final lang = state.language;
@@ -97,258 +101,294 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 114),
+          padding: EdgeInsets.fromLTRB(
+            padH,
+            vp == ViewportClass.desktop ? 24 : 12,
+            padH,
+            padB,
+          ),
           children: [
-            Text(
-              isHindi ? 'आपकी प्रोफ़ाइल' : 'You',
-              style: textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 16),
-
-            // Account card
-            GlassCard(
-              enableBlur: true,
-              opacity: 0.52,
-              padding: const EdgeInsets.all(18),
+            ResponsiveContentFrame(
+              maxWidth: Responsive.secondaryPageMaxWidth,
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 58,
-                        height: 58,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: _isSignedIn
-                                ? const [
-                                    AppTheme.primaryGreen,
-                                    AppTheme.primaryGreen,
-                                  ]
-                                : [
-                                    AppTheme.glassSurface,
-                                    AppTheme.secondarySurface,
-                                  ],
-                          ),
-                          border: Border.all(
-                            color: AppTheme.mint.withValues(alpha: 0.35),
-                          ),
-                        ),
-                        child: Icon(
-                          _isSignedIn
-                              ? Icons.verified_user_outlined
-                              : Icons.person_outline_rounded,
-                          size: 28,
-                          color: _isSignedIn ? AppTheme.white : AppTheme.mint,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                  Text(
+                    isHindi ? 'आपकी प्रोफ़ाइल' : 'You',
+                    style: textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Account card
+                  GlassCard(
+                    enableBlur: true,
+                    opacity: 0.52,
+                    padding: const EdgeInsets.all(18),
+                    child: Column(
+                      children: [
+                        Row(
                           children: [
-                            Text(
-                              _isSignedIn
-                                  ? (isHindi ? 'लॉग इन' : 'Signed In')
-                                  : (isHindi ? 'अतिथि मोड' : 'Guest Mode'),
-                              style: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
+                            Container(
+                              width: 58,
+                              height: 58,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: _isSignedIn
+                                      ? const [
+                                          AppTheme.primaryGreen,
+                                          AppTheme.primaryGreen,
+                                        ]
+                                      : [
+                                          AppTheme.glassSurface,
+                                          AppTheme.secondarySurface,
+                                        ],
+                                ),
+                                border: Border.all(
+                                  color: AppTheme.mint.withValues(alpha: 0.35),
+                                ),
+                              ),
+                              child: Icon(
+                                _isSignedIn
+                                    ? Icons.verified_user_outlined
+                                    : Icons.person_outline_rounded,
+                                size: 28,
+                                color: _isSignedIn
+                                    ? AppTheme.white
+                                    : AppTheme.mint,
                               ),
                             ),
-                            const SizedBox(height: 3),
-                            Text(
-                              _isSignedIn
-                                  ? (isHindi
-                                        ? 'Serverpod Cloud खाता जुड़ा है। ऑफ़लाइन ML और जर्नल हमेशा सक्रिय हैं।'
-                                        : 'Serverpod Cloud account connected. Offline ML & journal always work.')
-                                  : (isHindi
-                                        ? 'वैकल्पिक: Serverpod Cloud खाते के लिए साइन इन करें। ऑफ़लाइन ML बिना साइन-इन काम करता है।'
-                                        : 'Optional: sign in for Serverpod Cloud account. Offline ML works without sign-in.'),
-                              style: textTheme.bodySmall,
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    _isSignedIn
+                                        ? (isHindi ? 'लॉग इन' : 'Signed In')
+                                        : (isHindi
+                                              ? 'अतिथि मोड'
+                                              : 'Guest Mode'),
+                                    style: textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    _isSignedIn
+                                        ? (isHindi
+                                              ? 'Serverpod Cloud खाता जुड़ा है। ऑफ़लाइन ML और जर्नल हमेशा सक्रिय हैं।'
+                                              : 'Serverpod Cloud account connected. Offline ML & journal always work.')
+                                        : (isHindi
+                                              ? 'वैकल्पिक: Serverpod Cloud खाते के लिए साइन इन करें। ऑफ़लाइन ML बिना साइन-इन काम करता है।'
+                                              : 'Optional: sign in for Serverpod Cloud account. Offline ML works without sign-in.'),
+                                    style: textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  if (_isSignedIn)
-                    GlassButton(
-                      label: isHindi ? 'लॉग आउट' : 'Sign out',
-                      icon: Icons.logout_rounded,
-                      variant: GlassButtonVariant.danger,
-                      expand: true,
-                      onPressed: () async => client.auth.signOutDevice(),
-                    )
-                  else
-                    GlassButton(
-                      label: isHindi ? 'साइन इन' : 'Sign in',
-                      icon: Icons.login_rounded,
-                      expand: true,
-                      onPressed: _hasClient ? _openSignIn : null,
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            GlassSectionHeader(
-              title: isHindi ? 'प्राथमिकताएँ' : 'Preferences',
-            ),
-            const SizedBox(height: 10),
-            GlassCard(
-              showShadow: false,
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: [
-                  ListTile(
-                    leading: const Icon(
-                      Icons.language_rounded,
-                      color: AppTheme.mint,
-                    ),
-                    title: Text(isHindi ? 'भाषा' : 'Language'),
-                    subtitle: Text(lang.nativeName),
-                    trailing: SegmentedButton<AppLanguage>(
-                      showSelectedIcon: false,
-                      segments: const [
-                        ButtonSegment(value: AppLanguage.en, label: Text('EN')),
-                        ButtonSegment(value: AppLanguage.hi, label: Text('HI')),
+                        const SizedBox(height: 14),
+                        if (_isSignedIn)
+                          GlassButton(
+                            label: isHindi ? 'लॉग आउट' : 'Sign out',
+                            icon: Icons.logout_rounded,
+                            variant: GlassButtonVariant.danger,
+                            expand: true,
+                            onPressed: () async => client.auth.signOutDevice(),
+                          )
+                        else
+                          GlassButton(
+                            label: isHindi ? 'साइन इन' : 'Sign in',
+                            icon: Icons.login_rounded,
+                            expand: true,
+                            onPressed: _hasClient ? _openSignIn : null,
+                          ),
                       ],
-                      selected: {lang},
-                      onSelectionChanged: (sel) =>
-                          controller.setLanguage(sel.first),
                     ),
                   ),
-                  Divider(
-                    height: 1,
-                    color: AppTheme.mint.withValues(alpha: 0.12),
+                  const SizedBox(height: 20),
+
+                  GlassSectionHeader(
+                    title: isHindi ? 'प्राथमिकताएँ' : 'Preferences',
                   ),
-                  ListTile(
-                    leading: const Icon(
-                      Icons.eco_outlined,
-                      color: AppTheme.emerald,
-                    ),
-                    title: Text(isHindi ? 'चुनी हुई फसलें' : 'Selected Crops'),
-                    subtitle: Text(
-                      isHindi
-                          ? '${state.selectedCropIds.length} फसल चुनी गईं'
-                          : '${state.selectedCropIds.length} crops selected',
-                    ),
-                    trailing: const Icon(
-                      Icons.chevron_right_rounded,
-                      color: AppTheme.mint,
-                    ),
-                    onTap: () {
-                      Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (routeContext) => CropSelectionScreen(
-                            isStandaloneEdit: true,
-                            onContinue: () => Navigator.of(routeContext).pop(),
+                  const SizedBox(height: 10),
+                  GlassCard(
+                    showShadow: false,
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      children: [
+                        ListTile(
+                          leading: const Icon(
+                            Icons.language_rounded,
+                            color: AppTheme.mint,
+                          ),
+                          title: Text(isHindi ? 'भाषा' : 'Language'),
+                          subtitle: Text(lang.nativeName),
+                          trailing: SegmentedButton<AppLanguage>(
+                            showSelectedIcon: false,
+                            segments: const [
+                              ButtonSegment(
+                                value: AppLanguage.en,
+                                label: Text('EN'),
+                              ),
+                              ButtonSegment(
+                                value: AppLanguage.hi,
+                                label: Text('HI'),
+                              ),
+                            ],
+                            selected: {lang},
+                            onSelectionChanged: (sel) =>
+                                controller.setLanguage(sel.first),
                           ),
                         ),
-                      );
-                    },
-                  ),
-                  Divider(
-                    height: 1,
-                    color: AppTheme.mint.withValues(alpha: 0.12),
-                  ),
-                  ListTile(
-                    leading: Icon(
-                      state.farmingProfile?.icon ?? Icons.agriculture_outlined,
-                      color: AppTheme.mint,
+                        Divider(
+                          height: 1,
+                          color: AppTheme.mint.withValues(alpha: 0.12),
+                        ),
+                        ListTile(
+                          leading: const Icon(
+                            Icons.eco_outlined,
+                            color: AppTheme.emerald,
+                          ),
+                          title: Text(
+                            isHindi ? 'चुनी हुई फसलें' : 'Selected Crops',
+                          ),
+                          subtitle: Text(
+                            isHindi
+                                ? '${state.selectedCropIds.length} फसल चुनी गईं'
+                                : '${state.selectedCropIds.length} crops selected',
+                          ),
+                          trailing: const Icon(
+                            Icons.chevron_right_rounded,
+                            color: AppTheme.mint,
+                          ),
+                          onTap: () {
+                            Navigator.of(context).push<void>(
+                              MaterialPageRoute(
+                                builder: (routeContext) => CropSelectionScreen(
+                                  isStandaloneEdit: true,
+                                  onContinue: () =>
+                                      Navigator.of(routeContext).pop(),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        Divider(
+                          height: 1,
+                          color: AppTheme.mint.withValues(alpha: 0.12),
+                        ),
+                        ListTile(
+                          leading: Icon(
+                            state.farmingProfile?.icon ??
+                                Icons.agriculture_outlined,
+                            color: AppTheme.mint,
+                          ),
+                          title: Text(
+                            isHindi ? 'खेती प्रोफ़ाइल' : 'Farming Profile',
+                          ),
+                          subtitle: Text(
+                            state.farmingProfile?.title(lang) ??
+                                (isHindi ? 'चयनित नहीं' : 'Not set'),
+                          ),
+                        ),
+                        Divider(
+                          height: 1,
+                          color: AppTheme.mint.withValues(alpha: 0.12),
+                        ),
+                        SwitchListTile(
+                          secondary: const Icon(
+                            Icons.notifications_outlined,
+                            color: AppTheme.mint,
+                          ),
+                          title: Text(isHindi ? 'सूचनाएँ' : 'Notifications'),
+                          subtitle: Text(
+                            isHindi
+                                ? 'रिमाइंडर प्राथमिकता सहेजें।'
+                                : 'Save alert preference locally.',
+                          ),
+                          value: state.preferences.notificationsEnabled,
+                          onChanged: (v) => controller.setPermissions(
+                            notificationsEnabled: v,
+                          ),
+                        ),
+                      ],
                     ),
-                    title: Text(isHindi ? 'खेती प्रोफ़ाइल' : 'Farming Profile'),
-                    subtitle: Text(
-                      state.farmingProfile?.title(lang) ??
-                          (isHindi ? 'चयनित नहीं' : 'Not set'),
-                    ),
                   ),
-                  Divider(
-                    height: 1,
-                    color: AppTheme.mint.withValues(alpha: 0.12),
-                  ),
-                  SwitchListTile(
-                    secondary: const Icon(
-                      Icons.notifications_outlined,
-                      color: AppTheme.mint,
-                    ),
-                    title: Text(isHindi ? 'सूचनाएँ' : 'Notifications'),
-                    subtitle: Text(
-                      isHindi
-                          ? 'रिमाइंडर प्राथमिकता सहेजें।'
-                          : 'Save alert preference locally.',
-                    ),
-                    value: state.preferences.notificationsEnabled,
-                    onChanged: (v) =>
-                        controller.setPermissions(notificationsEnabled: v),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
+                  const SizedBox(height: 16),
 
-            GlassSectionHeader(
-              title: isHindi ? 'इतिहास और सेटअप' : 'Records & Setup',
-            ),
-            const SizedBox(height: 10),
-            GlassCard(
-              showShadow: false,
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: [
-                  ListTile(
-                    leading: const Icon(
-                      Icons.book_outlined,
-                      color: AppTheme.emerald,
-                    ),
-                    title: Text(isHindi ? 'सहेजे गए स्कैन' : 'Saved Scans'),
-                    subtitle: Text(
-                      isHindi
-                          ? 'PostgreSQL पौधा जर्नल खोलें।'
-                          : 'View your PostgreSQL plant scan journal.',
-                    ),
-                    trailing: const Icon(
-                      Icons.chevron_right_rounded,
-                      color: AppTheme.mint,
-                    ),
-                    onTap: () {
-                      Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => const PlantJournalScreen(),
-                        ),
-                      );
-                    },
+                  GlassSectionHeader(
+                    title: isHindi ? 'इतिहास और सेटअप' : 'Records & Setup',
                   ),
-                  Divider(
-                    height: 1,
-                    color: AppTheme.mint.withValues(alpha: 0.12),
-                  ),
-                  ListTile(
-                    leading: const Icon(
-                      Icons.replay_rounded,
-                      color: AppTheme.mint,
-                    ),
-                    title: Text(
-                      isHindi ? 'ऑनबोर्डिंग फिर से चलाएँ' : 'Replay Onboarding',
-                    ),
-                    subtitle: Text(
-                      isHindi
-                          ? 'भाषा, अनुमतियाँ, फसलें और प्रोफ़ाइल फिर से चुनें।'
-                          : 'Review language, permissions, crops, and farming profile.',
-                    ),
-                    onTap: () async {
-                      await controller.resetOnboarding();
-                      if (!context.mounted) return;
-                      await Navigator.of(context).pushAndRemoveUntil<void>(
-                        MaterialPageRoute(
-                          builder: (_) => const OnboardingFlowScreen(),
+                  const SizedBox(height: 10),
+                  GlassCard(
+                    showShadow: false,
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      children: [
+                        ListTile(
+                          leading: const Icon(
+                            Icons.book_outlined,
+                            color: AppTheme.emerald,
+                          ),
+                          title: Text(
+                            isHindi ? 'सहेजे गए स्कैन' : 'Saved Scans',
+                          ),
+                          subtitle: Text(
+                            isHindi
+                                ? 'PostgreSQL पौधा जर्नल खोलें।'
+                                : 'View your PostgreSQL plant scan journal.',
+                          ),
+                          trailing: const Icon(
+                            Icons.chevron_right_rounded,
+                            color: AppTheme.mint,
+                          ),
+                          onTap: () {
+                            Navigator.of(context).push<void>(
+                              MaterialPageRoute(
+                                builder: (_) => const PlantJournalScreen(),
+                              ),
+                            );
+                          },
                         ),
-                        (_) => false,
-                      );
-                    },
+                        Divider(
+                          height: 1,
+                          color: AppTheme.mint.withValues(alpha: 0.12),
+                        ),
+                        ListTile(
+                          leading: const Icon(
+                            Icons.replay_rounded,
+                            color: AppTheme.mint,
+                          ),
+                          title: Text(
+                            isHindi
+                                ? 'ऑनबोर्डिंग फिर से चलाएँ'
+                                : 'Replay Onboarding',
+                          ),
+                          subtitle: Text(
+                            isHindi
+                                ? 'भाषा, अनुमतियाँ, फसलें और प्रोफ़ाइल फिर से चुनें।'
+                                : 'Review language, permissions, crops, and farming profile.',
+                          ),
+                          onTap: () async {
+                            await controller.resetOnboarding();
+                            if (!context.mounted) return;
+                            await Navigator.of(
+                              context,
+                            ).pushAndRemoveUntil<void>(
+                              MaterialPageRoute(
+                                builder: (_) => const OnboardingFlowScreen(),
+                              ),
+                              (_) => false,
+                            );
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

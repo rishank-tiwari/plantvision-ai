@@ -1,4 +1,4 @@
-﻿import 'dart:io';
+import 'dart:io';
 
 // Serverpod's Flutter packages still build on package:flutter/material.dart.
 // ignore: deprecated_member_use
@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/services/offline_disease_report_service.dart';
+import '../../core/layout/responsive.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/glass/glass.dart';
 import '../onboarding/models/crop_info.dart';
@@ -61,6 +62,9 @@ class PlantJournalScreen extends ConsumerWidget {
     final isHindi =
         ref.watch(onboardingControllerProvider).language == AppLanguage.hi;
     final offlineAsync = ref.watch(offlineScanHistoryProvider);
+    final vp = Responsive.of(context);
+    final padH = Responsive.horizontalPadding(vp);
+    final padB = Responsive.bottomPadding(vp);
     final topPad = MediaQuery.paddingOf(context).top + kToolbarHeight + 14;
 
     return Scaffold(
@@ -175,52 +179,61 @@ class PlantJournalScreen extends ConsumerWidget {
                 await ref.read(offlineScanHistoryProvider.future);
               },
               child: ListView(
-                padding: EdgeInsets.fromLTRB(16, topPad, 16, 110),
+                padding: EdgeInsets.fromLTRB(padH, topPad, padH, padB),
                 children: [
-                  // Offline Stats Header
-                  GlassCard(
-                    enableBlur: true,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  ResponsiveContentFrame(
+                    maxWidth: Responsive.secondaryPageMaxWidth,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _StatPill(
-                          label: isHindi ? 'कुल' : 'Total',
-                          value: '${records.length}',
-                          color: AppTheme.emerald,
-                        ),
-                        _StatPill(
-                          label: isHindi ? 'स्वस्थ' : 'Healthy',
-                          value: '$healthyCount',
-                          color: AppTheme.primaryGreen,
-                        ),
-                        _StatPill(
-                          label: isHindi ? 'ध्यान दें' : 'Attention',
-                          value: '$attentionCount',
-                          color: AppTheme.warning,
-                        ),
-                        if (uncertainCount > 0)
-                          _StatPill(
-                            label: isHindi ? 'अनिश्चित' : 'Uncertain',
-                            value: '$uncertainCount',
-                            color: AppTheme.secondaryText,
+                        // Offline Stats Header
+                        GlassCard(
+                          enableBlur: true,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            children: [
+                              _StatPill(
+                                label: isHindi ? 'कुल' : 'Total',
+                                value: '${records.length}',
+                                color: AppTheme.emerald,
+                              ),
+                              _StatPill(
+                                label: isHindi ? 'स्वस्थ' : 'Healthy',
+                                value: '$healthyCount',
+                                color: AppTheme.primaryGreen,
+                              ),
+                              _StatPill(
+                                label: isHindi ? 'ध्यान दें' : 'Attention',
+                                value: '$attentionCount',
+                                color: AppTheme.warning,
+                              ),
+                              if (uncertainCount > 0)
+                                _StatPill(
+                                  label: isHindi ? 'अनिश्चित' : 'Uncertain',
+                                  value: '$uncertainCount',
+                                  color: AppTheme.secondaryText,
+                                ),
+                            ],
                           ),
+                        ),
+                        const SizedBox(height: 14),
+                        for (final rec in records) ...[
+                          _OfflineScanCard(
+                            record: rec,
+                            onTap: () => Navigator.of(context).push<void>(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    OfflineScanDetailPage(record: rec),
+                              ),
+                            ),
+                            onDelete: () =>
+                                _deleteRecord(context, ref, rec, isHindi),
+                          ),
+                          const SizedBox(height: 10),
+                        ],
                       ],
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  for (final rec in records) ...[
-                    _OfflineScanCard(
-                      record: rec,
-                      onTap: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => OfflineScanDetailPage(record: rec),
-                        ),
-                      ),
-                      onDelete: () =>
-                          _deleteRecord(context, ref, rec, isHindi),
-                    ),
-                    const SizedBox(height: 10),
-                  ],
                 ],
               ),
             );

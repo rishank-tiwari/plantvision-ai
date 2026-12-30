@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 
 import '../../client.dart';
+import '../../core/layout/responsive.dart';
 import '../../core/theme/app_theme.dart';
 import '../../screens/sign_in_screen.dart';
 import '../../shared/widgets/glass/glass.dart';
@@ -153,304 +154,328 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
         ],
       ),
       body: BotanicalBackground(
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(18, topInset, 18, 16),
-                children: [
-                  // Viewfinder / captured image preview
-                  Container(
-                    height: 360,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(
-                        color: AppTheme.emerald.withValues(alpha: 0.42),
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppTheme.darkForestGreen.withValues(
-                            alpha: 0.14,
-                          ),
-                          blurRadius: 24,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(26),
-                      child: Stack(
-                        fit: StackFit.expand,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= Responsive.tabletBreakpoint;
+            final padH = isWide ? 32.0 : 18.0;
+            final maxW = isWide ? 960.0 : double.infinity;
+
+            return Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxW),
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: ListView(
+                        padding: EdgeInsets.fromLTRB(padH, topInset, padH, 16),
                         children: [
-                          if (state.previewBytes != null)
-                            Image.memory(
-                              state.previewBytes!,
-                              fit: BoxFit.cover,
-                            )
-                          else
-                            DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    AppTheme.glassSurface.withValues(
-                                      alpha: 0.55,
-                                    ),
-                                    AppTheme.primarySurface.withValues(
-                                      alpha: 0.85,
-                                    ),
-                                  ],
-                                ),
+                          // Viewfinder / captured image preview
+                          Container(
+                            height: isWide ? 420 : 360,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(28),
+                              border: Border.all(
+                                color: AppTheme.emerald.withValues(alpha: 0.42),
+                                width: 1.5,
                               ),
-                              child: Center(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Container(
-                                      width: 84,
-                                      height: 84,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppTheme.darkForestGreen.withValues(
+                                    alpha: 0.14,
+                                  ),
+                                  blurRadius: 24,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(26),
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  if (state.previewBytes != null)
+                                    Image.memory(
+                                      state.previewBytes!,
+                                      fit: BoxFit.cover,
+                                    )
+                                  else
+                                    DecoratedBox(
                                       decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: AppTheme.emerald.withValues(
-                                          alpha: 0.14,
-                                        ),
-                                        border: Border.all(
-                                          color: AppTheme.mint.withValues(
-                                            alpha: 0.35,
-                                          ),
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            AppTheme.glassSurface.withValues(
+                                              alpha: 0.55,
+                                            ),
+                                            AppTheme.primarySurface.withValues(
+                                              alpha: 0.85,
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                      child: const Icon(
-                                        Icons.filter_center_focus_rounded,
-                                        size: 42,
-                                        color: AppTheme.mint,
+                                      child: Center(
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Container(
+                                              width: 84,
+                                              height: 84,
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                color: AppTheme.emerald
+                                                    .withValues(
+                                                      alpha: 0.14,
+                                                    ),
+                                                border: Border.all(
+                                                  color: AppTheme.mint
+                                                      .withValues(
+                                                        alpha: 0.35,
+                                                      ),
+                                                ),
+                                              ),
+                                              child: const Icon(
+                                                Icons
+                                                    .filter_center_focus_rounded,
+                                                size: 42,
+                                                color: AppTheme.mint,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 16),
+                                            Text(
+                                              'Center one leaf in bright light',
+                                              style: textTheme.titleMedium
+                                                  ?.copyWith(
+                                                    color: AppTheme.primaryText,
+                                                  ),
+                                            ),
+                                            const SizedBox(height: 6),
+                                            Text(
+                                              'Avoid shadows • JPG, PNG, WebP • Max 5 MB',
+                                              style: textTheme.bodySmall
+                                                  ?.copyWith(
+                                                    color:
+                                                        AppTheme.secondaryText,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                    const SizedBox(height: 16),
-                                    Text(
-                                      'Center one leaf in bright light',
-                                      style: textTheme.titleMedium?.copyWith(
+                                  // Viewfinder corner guides
+                                  if (!state.isBusy)
+                                    const IgnorePointer(
+                                      child: CustomPaint(
+                                        painter: _CornerFramePainter(),
+                                      ),
+                                    ),
+                                  if (state.isBusy)
+                                    Container(
+                                      color: AppTheme.primarySurface.withValues(
+                                        alpha: 0.72,
+                                      ),
+                                      padding: const EdgeInsets.all(24),
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          const SizedBox(
+                                            width: 44,
+                                            height: 44,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 3,
+                                              color: AppTheme.emerald,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 18),
+                                          Text(
+                                            state.stageLabel,
+                                            textAlign: TextAlign.center,
+                                            style: textTheme.titleSmall
+                                                ?.copyWith(
+                                                  color: AppTheme.primaryText,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+
+                          if (state.errorMessage != null) ...[
+                            GlassCard(
+                              opacity: 0.42,
+                              tintColor: const Color(0xFFF6E1DD),
+                              borderColor: AppTheme.error.withValues(
+                                alpha: 0.55,
+                              ),
+                              padding: const EdgeInsets.all(14),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Icon(
+                                    Icons.error_outline,
+                                    color: AppTheme.error,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      state.errorMessage!,
+                                      style: textTheme.bodySmall?.copyWith(
                                         color: AppTheme.primaryText,
                                       ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      'Avoid shadows • JPG, PNG, WebP • Max 5 MB',
-                                      style: textTheme.bodySmall?.copyWith(
-                                        color: AppTheme.secondaryText,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          // Viewfinder corner guides
-                          if (!state.isBusy)
-                            const IgnorePointer(
-                              child: CustomPaint(
-                                painter: _CornerFramePainter(),
-                              ),
-                            ),
-                          if (state.isBusy)
-                            Container(
-                              color: AppTheme.primarySurface.withValues(
-                                alpha: 0.72,
-                              ),
-                              padding: const EdgeInsets.all(24),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const SizedBox(
-                                    width: 44,
-                                    height: 44,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 3,
-                                      color: AppTheme.emerald,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 18),
-                                  Text(
-                                    state.stageLabel,
-                                    textAlign: TextAlign.center,
-                                    style: textTheme.titleSmall?.copyWith(
-                                      color: AppTheme.primaryText,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
+                            const SizedBox(height: 12),
+                          ],
 
-                  if (state.errorMessage != null) ...[
-                    GlassCard(
-                      opacity: 0.42,
-                      tintColor: const Color(0xFFF6E1DD),
-                      borderColor: AppTheme.error.withValues(alpha: 0.55),
-                      padding: const EdgeInsets.all(14),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(
-                            Icons.error_outline,
-                            color: AppTheme.error,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              state.errorMessage!,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: AppTheme.primaryText,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-
-                  // Model scope card
-                  GlassCard(
-                    opacity: 0.36,
-                    showShadow: false,
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              kIsWeb
-                                  ? Icons.phone_android_outlined
-                                  : Icons.memory_rounded,
-                              size: 18,
-                              color: AppTheme.mint,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                kIsWeb
-                                    ? 'Web Preview • Android Required for ML'
-                                    : 'Offline On-Device AI (38 classes)',
-                                style: textTheme.titleSmall?.copyWith(
-                                  color: AppTheme.primaryText,
+                          // Model scope card
+                          GlassCard(
+                            opacity: 0.36,
+                            showShadow: false,
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      kIsWeb
+                                          ? Icons.phone_android_outlined
+                                          : Icons.memory_rounded,
+                                      size: 18,
+                                      color: AppTheme.mint,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        kIsWeb
+                                            ? 'Web Preview • Android Required for ML'
+                                            : 'Offline On-Device AI (38 classes)',
+                                        style: textTheme.titleSmall?.copyWith(
+                                          color: AppTheme.primaryText,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  kIsWeb
+                                      ? 'Native on-device MobileNetV3-Small inference and the offline disease knowledge base run on Android devices.'
+                                      : 'Diagnoses 38 conditions across 14 crops fully offline using your custom MobileNetV3-Small model and bundled ICAR/KVK knowledge base — no internet required.',
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: AppTheme.secondaryText,
+                                  ),
+                                ),
+                                if (!_isSignedIn) ...[
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    kIsWeb
+                                        ? 'Install the Android APK for 100% offline camera, ML diagnosis, reports, and Plant Journal.'
+                                        : '100% offline primary workflow: camera, gallery, disease report, and scan history work without signing in or internet.',
+                                    style: textTheme.labelSmall?.copyWith(
+                                      color: AppTheme.mint,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Frosted bottom shutter control panel
+                    SafeArea(
+                      top: false,
+                      minimum: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                      child: GlassCard(
+                        enableBlur: true,
+                        blurSigma: 14,
+                        opacity: 0.62,
+                        borderRadius: 26,
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                        borderColor: AppTheme.mint.withValues(alpha: 0.24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                _ControlIconButton(
+                                  icon: Icons.photo_library_outlined,
+                                  label: kIsWeb ? 'Upload' : 'Gallery',
+                                  enabled: !state.isBusy,
+                                  onTap: () => controller.scanFromGallery(),
+                                ),
+                                GestureDetector(
+                                  onTap: state.isBusy
+                                      ? null
+                                      : () => controller.scanFromCamera(),
+                                  child: Container(
+                                    width: 72,
+                                    height: 72,
+                                    padding: const EdgeInsets.all(5),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: state.isBusy
+                                            ? AppTheme.secondaryText
+                                            : AppTheme.mint,
+                                        width: 2.5,
+                                      ),
+                                    ),
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: state.isBusy
+                                            ? null
+                                            : const LinearGradient(
+                                                begin: Alignment.topLeft,
+                                                end: Alignment.bottomRight,
+                                                colors: [
+                                                  AppTheme.emerald,
+                                                  AppTheme.emeraldDeep,
+                                                ],
+                                              ),
+                                        color: state.isBusy
+                                            ? AppTheme.glassSurface
+                                            : null,
+                                      ),
+                                      child: const Icon(
+                                        Icons.photo_camera_rounded,
+                                        color: AppTheme.white,
+                                        size: 30,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                _ControlIconButton(
+                                  icon: Icons.analytics_outlined,
+                                  label: 'Results',
+                                  enabled:
+                                      state.mlResult != null && !state.isBusy,
+                                  onTap: _openResult,
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          kIsWeb
-                              ? 'Native on-device MobileNetV3-Small inference and the offline disease knowledge base run on Android devices.'
-                              : 'Diagnoses 38 conditions across 14 crops fully offline using your custom MobileNetV3-Small model and bundled ICAR/KVK knowledge base — no internet required.',
-                          style: textTheme.bodySmall?.copyWith(
-                            color: AppTheme.secondaryText,
-                          ),
-                        ),
-                        if (!_isSignedIn) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            kIsWeb
-                                ? 'Install the Android APK for 100% offline camera, ML diagnosis, reports, and Plant Journal.'
-                                : '100% offline primary workflow: camera, gallery, disease report, and scan history work without signing in or internet.',
-                            style: textTheme.labelSmall?.copyWith(
-                              color: AppTheme.mint,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Frosted bottom shutter control panel
-            SafeArea(
-              top: false,
-              minimum: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-              child: GlassCard(
-                enableBlur: true,
-                blurSigma: 14,
-                opacity: 0.62,
-                borderRadius: 26,
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                borderColor: AppTheme.mint.withValues(alpha: 0.24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        _ControlIconButton(
-                          icon: Icons.photo_library_outlined,
-                          label: 'Gallery',
-                          enabled: !state.isBusy,
-                          onTap: () => controller.scanFromGallery(),
-                        ),
-                        GestureDetector(
-                          onTap: state.isBusy
-                              ? null
-                              : () => controller.scanFromCamera(),
-                          child: Container(
-                            width: 72,
-                            height: 72,
-                            padding: const EdgeInsets.all(5),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: state.isBusy
-                                    ? AppTheme.secondaryText
-                                    : AppTheme.mint,
-                                width: 2.5,
-                              ),
-                            ),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: state.isBusy
-                                    ? null
-                                    : const LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: [
-                                          AppTheme.emerald,
-                                          AppTheme.emeraldDeep,
-                                        ],
-                                      ),
-                                color: state.isBusy
-                                    ? AppTheme.glassSurface
-                                    : null,
-                              ),
-                              child: const Icon(
-                                Icons.photo_camera_rounded,
-                                color: AppTheme.white,
-                                size: 30,
-                              ),
-                            ),
-                          ),
-                        ),
-                        _ControlIconButton(
-                          icon: Icons.analytics_outlined,
-                          label: 'Results',
-                          enabled: state.mlResult != null && !state.isBusy,
-                          onTap: _openResult,
-                        ),
-                      ],
+                      ),
                     ),
                   ],
                 ),
               ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );
