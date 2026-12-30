@@ -52,11 +52,11 @@ const List<_SlideData> _slides = [
     titleEn: 'Smart Plant Health Analysis',
     titleHi: 'स्मार्ट पौधा स्वास्थ्य विश्लेषण',
     bodyEn:
-        'Get clear Gemini visual explanations, care hints, and honest confidence warnings when photos are unclear.',
+        'Get structured offline disease reports, ICAR/KVK-grounded care steps, and honest OOD confidence warnings when photos are unclear.',
     bodyHi:
-        'Gemini विज़ुअल व्याख्या, देखभाल सुझाव और कम-विश्वसनीयता होने पर स्पष्ट चेतावनी प्राप्त करें।',
-    badgeEn: 'GEMINI VISION AI',
-    badgeHi: 'GEMINI विज़न AI',
+        'संरचित ऑफ़लाइन रोग रिपोर्ट, देखभाल सुझाव और अस्पष्ट या असमर्थित फ़ोटो पर स्पष्ट चेतावनी प्राप्त करें।',
+    badgeEn: 'OFFLINE KNOWLEDGE',
+    badgeHi: 'ऑफ़लाइन ज्ञानकोश',
     accentColor: AppTheme.darkForestGreen,
   ),
   _SlideData(

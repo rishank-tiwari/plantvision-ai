@@ -161,11 +161,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             Text(
                               _isSignedIn
                                   ? (isHindi
-                                        ? 'Serverpod और Gemini विश्लेषण सक्रिय हैं।'
-                                        : 'Serverpod uploads & Gemini analysis enabled.')
+                                        ? 'Serverpod Cloud खाता जुड़ा है। ऑफ़लाइन ML और जर्नल हमेशा सक्रिय हैं।'
+                                        : 'Serverpod Cloud account connected. Offline ML & journal always work.')
                                   : (isHindi
-                                        ? 'स्कैन सेव करने और Gemini उपयोग के लिए साइन इन करें।'
-                                        : 'Sign in to upload scans and run Gemini analysis.'),
+                                        ? 'वैकल्पिक: Serverpod Cloud खाते के लिए साइन इन करें। ऑफ़लाइन ML बिना साइन-इन काम करता है।'
+                                        : 'Optional: sign in for Serverpod Cloud account. Offline ML works without sign-in.'),
                               style: textTheme.bodySmall,
                             ),
                           ],

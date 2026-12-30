@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -173,7 +173,7 @@ class PlantMLService {
 
     if (!_runtime.isSupportedOnPlatform) {
       _initError =
-          'On-device ML is available on Android devices. You can still upload a plant photo here for Gemini visual analysis.';
+          'On-device ML diagnosis runs natively on Android devices using the bundled MobileNetV3-Small model and offline knowledge base.';
       return false;
     }
 

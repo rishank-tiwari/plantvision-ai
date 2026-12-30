@@ -301,8 +301,8 @@ class _ScanDetailPageState extends ConsumerState<ScanDetailPage> {
                       Expanded(
                         child: Text(
                           scan.aiModelName != null
-                              ? 'Gemini Analysis (${scan.aiModelName})'
-                              : 'Gemini Visual Analysis',
+                              ? 'Cloud Analysis Record (${scan.aiModelName})'
+                              : 'Cloud Analysis Record',
                           style: textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),

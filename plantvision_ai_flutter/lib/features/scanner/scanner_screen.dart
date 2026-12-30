@@ -336,7 +336,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
                             Expanded(
                               child: Text(
                                 kIsWeb
-                                    ? 'Web Preview • Gemini Analysis Ready'
+                                    ? 'Web Preview • Android Required for ML'
                                     : 'Offline On-Device AI (38 classes)',
                                 style: textTheme.titleSmall?.copyWith(
                                   color: AppTheme.primaryText,
@@ -348,7 +348,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
                         const SizedBox(height: 6),
                         Text(
                           kIsWeb
-                              ? 'Native on-device ML runs on Android devices. Here in the Web preview, authenticated uploads still run real Gemini visual analysis independently.'
+                              ? 'Native on-device MobileNetV3-Small inference and the offline disease knowledge base run on Android devices.'
                               : 'Diagnoses 38 conditions across 14 crops fully offline using your custom MobileNetV3-Small model and bundled ICAR/KVK knowledge base — no internet required.',
                           style: textTheme.bodySmall?.copyWith(
                             color: AppTheme.secondaryText,
@@ -358,7 +358,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
                           const SizedBox(height: 8),
                           Text(
                             kIsWeb
-                                ? 'Sign in to upload scans and unlock Gemini visual analysis.'
+                                ? 'Install the Android APK for 100% offline camera, ML diagnosis, reports, and Plant Journal.'
                                 : '100% offline primary workflow: camera, gallery, disease report, and scan history work without signing in or internet.',
                             style: textTheme.labelSmall?.copyWith(
                               color: AppTheme.mint,

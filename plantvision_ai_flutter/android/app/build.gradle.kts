@@ -1,3 +1,6 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -7,11 +10,17 @@ plugins {
 // SERVERPOD_APP_BUILD is set when building on Serverpod Cloud.
 val isServerpodCloudBuild = System.getenv("SERVERPOD_APP_BUILD") != null
 
+// Optional local upload keystore properties (gitignored in android/.gitignore).
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+val hasLocalKeystore = keystorePropertiesFile.exists()
+if (hasLocalKeystore) {
+    FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
+}
+
 android {
     signingConfigs {
-        // Only configured on Serverpod Cloud builds. The keystore is provided
-        // through the ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD,
-        // ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD environment variables.
+        // Priority 1: Serverpod Cloud-managed signing environment variables.
         if (isServerpodCloudBuild) {
             create("release") {
                 storeFile = file(System.getenv("ANDROID_KEYSTORE_PATH"))
@@ -19,9 +28,16 @@ android {
                 keyAlias = System.getenv("ANDROID_KEY_ALIAS")
                 keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
             }
+        } else if (hasLocalKeystore) {
+            // Priority 2: Local gitignored android/key.properties upload keystore.
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
         }
     }
-
 
     namespace = "space.serverpod.plantvision_ai"
     compileSdk = flutter.compileSdkVersion
@@ -33,16 +49,9 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "space.serverpod.plantvision_ai"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
@@ -53,10 +62,7 @@ android {
 
     buildTypes {
         release {
-            // Release builds on Serverpod Cloud are signed with the release
-            // signing config. Everywhere else, the debug keys are used so
-            // `flutter run --release` works.
-            signingConfig = if (isServerpodCloudBuild) {
+            signingConfig = if (isServerpodCloudBuild || hasLocalKeystore) {
                 signingConfigs.getByName("release")
             } else {
                 signingConfigs.getByName("debug")
