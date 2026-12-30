@@ -153,6 +153,67 @@ adb install -r plantvision_ai_flutter/build/app/outputs/flutter-apk/app-release.
 
 ---
 
+## APK Security & SHA-256 Verification
+
+To help users and reviewers verify the integrity of the published Android release APK (`app-release.apk`), the release artifact was scanned on VirusTotal and its SHA-256 checksum is published below.
+
+### VirusTotal Security Scan
+
+| Property | Value |
+| --- | --- |
+| APK Filename | `app-release.apk` |
+| File Size | **84.29 MB** |
+| VirusTotal Detection | **0 / 63** |
+| SHA-256 | `727a02b998cde108d273f689a09fc3b44ac0fc6b37e7e1abd6a1fba98a36c4b0` |
+| VirusTotal Report | [View VirusTotal Analysis](https://www.virustotal.com/gui/file/727a02b998cde108d273f689a09fc3b44ac0fc6b37e7e1abd6a1fba98a36c4b0) |
+
+None of the **63** security vendors listed by VirusTotal flagged the submitted APK as malicious at the time of analysis.
+
+### SHA-256 Integrity Verification
+
+Verifying the SHA-256 checksum confirms that the downloaded `app-release.apk` matches the exact published release file byte for byte and has not been altered or corrupted during download.
+
+**Expected SHA-256 Checksum:**
+
+```text
+727a02b998cde108d273f689a09fc3b44ac0fc6b37e7e1abd6a1fba98a36c4b0
+```
+
+Run the command for your operating system in the directory containing `app-release.apk` and compare the output against the expected checksum above (case-insensitive):
+
+**Windows PowerShell**
+
+```powershell
+Get-FileHash .\app-release.apk -Algorithm SHA256
+```
+
+**Windows CMD**
+
+```cmd
+certutil -hashfile app-release.apk SHA256
+```
+
+**Linux**
+
+```bash
+sha256sum app-release.apk
+```
+
+**macOS**
+
+```bash
+shasum -a 256 app-release.apk
+```
+
+### Security Disclaimer
+
+- A matching SHA-256 hash confirms file integrity against the published checksum.
+- VirusTotal's **0 / 63** result means no listed security vendor detected the submitted APK as malicious at the time of analysis.
+- This does not guarantee absolute security or that the application is completely risk-free.
+- VirusTotal results may change over time as security vendors update their detection databases.
+
+---
+
 ## Limitations
 
 - Classifies **only 38 trained PlantVillage leaf classes** across 14 crops; it is not a universal plant species identifier.
