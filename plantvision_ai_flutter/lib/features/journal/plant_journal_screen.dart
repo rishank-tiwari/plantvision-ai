@@ -1,6 +1,7 @@
 import 'dart:io';
 
 // Serverpod's Flutter packages still build on package:flutter/material.dart.
+import 'package:flutter/foundation.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -87,30 +88,33 @@ class PlantJournalScreen extends ConsumerWidget {
           error: (err, _) => Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
-              child: GlassCard(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.error_outline_rounded,
-                      size: 40,
-                      color: AppTheme.error,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      isHindi
-                          ? 'स्थानीय स्कैन इतिहास लोड नहीं हो सका।'
-                          : 'Could not load offline scan history.',
-                      style: textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 12),
-                    GlassButton(
-                      label: isHindi ? 'पुनः प्रयास' : 'Retry',
-                      icon: Icons.refresh_rounded,
-                      onPressed: () =>
-                          ref.invalidate(offlineScanHistoryProvider),
-                    ),
-                  ],
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: GlassCard(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        size: 40,
+                        color: AppTheme.error,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        isHindi
+                            ? 'स्थानीय स्कैन इतिहास लोड नहीं हो सका।'
+                            : 'Could not load offline scan history.',
+                        style: textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 12),
+                      GlassButton(
+                        label: isHindi ? 'पुनः प्रयास' : 'Retry',
+                        icon: Icons.refresh_rounded,
+                        onPressed: () =>
+                            ref.invalidate(offlineScanHistoryProvider),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -120,42 +124,45 @@ class PlantJournalScreen extends ConsumerWidget {
               return Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
-                  child: GlassCard(
-                    enableBlur: true,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.book_outlined,
-                          size: 46,
-                          color: AppTheme.primaryGreen,
-                        ),
-                        const SizedBox(height: 14),
-                        Text(
-                          isHindi
-                              ? 'अभी कोई सहेजा गया स्कैन नहीं है'
-                              : 'No saved offline scans yet',
-                          style: textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          isHindi
-                              ? 'पत्ती स्कैन करते ही रिपोर्ट इंटरनेट के बिना यहाँ सहेज दी जाएगी।'
-                              : 'Scan a plant leaf to save your diagnosis report locally on this device — no internet required.',
-                          textAlign: TextAlign.center,
-                          style: textTheme.bodySmall,
-                        ),
-                        const SizedBox(height: 16),
-                        GlassButton(
-                          label: isHindi ? 'पौधा स्कैन करें' : 'Scan a Plant',
-                          icon: Icons.photo_camera_outlined,
-                          onPressed: () => Navigator.of(context).push<void>(
-                            MaterialPageRoute(
-                              builder: (_) => const ScannerScreen(),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 520),
+                    child: GlassCard(
+                      enableBlur: true,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.book_outlined,
+                            size: 46,
+                            color: AppTheme.primaryGreen,
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            isHindi
+                                ? 'अभी कोई सहेजा गया स्कैन नहीं है'
+                                : 'No saved offline scans yet',
+                            style: textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            isHindi
+                                ? 'पत्ती स्कैन करते ही रिपोर्ट इंटरनेट के बिना यहाँ सहेज दी जाएगी।'
+                                : 'Scan a plant leaf to save your diagnosis report locally on this device — no internet required.',
+                            textAlign: TextAlign.center,
+                            style: textTheme.bodySmall,
+                          ),
+                          const SizedBox(height: 16),
+                          GlassButton(
+                            label: isHindi ? 'पौधा स्कैन करें' : 'Scan a Plant',
+                            icon: Icons.photo_camera_outlined,
+                            onPressed: () => Navigator.of(context).push<void>(
+                              MaterialPageRoute(
+                                builder: (_) => const ScannerScreen(),
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -321,7 +328,11 @@ class _OfflineScanCard extends StatelessWidget {
         ? '${(rep.predictionConfidence! * 100).toStringAsFixed(1)}%'
         : '—';
     final imgPath = record.localImagePath;
-    final hasFile = imgPath != null && File(imgPath).existsSync();
+    final hasFile =
+        !kIsWeb &&
+        imgPath != null &&
+        imgPath.isNotEmpty &&
+        File(imgPath).existsSync();
 
     return GlassCard(
       onTap: onTap,
@@ -334,7 +345,17 @@ class _OfflineScanCard extends StatelessWidget {
               width: 66,
               height: 66,
               child: hasFile
-                  ? Image.file(File(imgPath), fit: BoxFit.cover)
+                  ? Image.file(
+                      File(imgPath),
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        color: AppTheme.highlight.withValues(alpha: 0.45),
+                        child: const Icon(
+                          Icons.eco_outlined,
+                          color: AppTheme.primaryGreen,
+                        ),
+                      ),
+                    )
                   : Container(
                       color: AppTheme.highlight.withValues(alpha: 0.45),
                       child: const Icon(

@@ -13,6 +13,7 @@ import '../journal/plant_journal_screen.dart';
 import '../onboarding/models/crop_info.dart';
 import '../onboarding/onboarding_providers.dart';
 import '../onboarding/screens/crop_selection_screen.dart';
+import '../onboarding/screens/farming_profile_screen.dart';
 import '../onboarding/screens/onboarding_flow_screen.dart';
 
 /// Design 04 Glassmorphism Profile ("You" tab) preserving Serverpod auth,
@@ -66,14 +67,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               padding: EdgeInsets.only(
                 top: MediaQuery.paddingOf(routeContext).top + kToolbarHeight,
               ),
-              child: SignInScreen(
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: GlassButton(
-                      label: 'Done',
-                      expand: true,
-                      onPressed: () => Navigator.of(routeContext).pop(),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 24,
+                ),
+                child: ResponsiveContentFrame(
+                  maxWidth: 520,
+                  child: SignInScreen(
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: GlassButton(
+                          label: 'Done',
+                          expand: true,
+                          onPressed: () => Navigator.of(routeContext).pop(),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -295,6 +305,39 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             state.farmingProfile?.title(lang) ??
                                 (isHindi ? 'चयनित नहीं' : 'Not set'),
                           ),
+                          trailing: const Icon(
+                            Icons.chevron_right_rounded,
+                            color: AppTheme.mint,
+                          ),
+                          onTap: () {
+                            Navigator.of(context).push<void>(
+                              MaterialPageRoute(
+                                builder: (routeContext) => Scaffold(
+                                  extendBodyBehindAppBar: true,
+                                  appBar: GlassAppBar(
+                                    titleText: isHindi
+                                        ? 'खेती प्रोफ़ाइल'
+                                        : 'Farming Profile',
+                                  ),
+                                  body: BotanicalBackground(
+                                    child: Padding(
+                                      padding: EdgeInsets.only(
+                                        top:
+                                            MediaQuery.paddingOf(
+                                              routeContext,
+                                            ).top +
+                                            kToolbarHeight,
+                                      ),
+                                      child: FarmingProfileScreen(
+                                        onFinish: () =>
+                                            Navigator.of(routeContext).pop(),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
                         ),
                         Divider(
                           height: 1,
@@ -340,8 +383,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                           subtitle: Text(
                             isHindi
-                                ? 'PostgreSQL पौधा जर्नल खोलें।'
-                                : 'View your PostgreSQL plant scan journal.',
+                                ? 'अपने सहेजे गए ऑफ़लाइन स्कैन और रिपोर्ट देखें।'
+                                : 'View your saved offline plant scan reports.',
                           ),
                           trailing: const Icon(
                             Icons.chevron_right_rounded,

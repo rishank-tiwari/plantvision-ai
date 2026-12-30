@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:plantvision_ai_client/plantvision_ai_client.dart';
 
 import '../../client.dart';
+import '../../core/layout/responsive.dart';
 import '../../core/services/plant_ml_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/glass/glass.dart';
@@ -68,12 +69,302 @@ class _ScanDetailPageState extends ConsumerState<ScanDetailPage> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildImageCard(ScanResultDto dto, double maxHeight) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        color: AppTheme.glassSurface.withValues(alpha: 0.48),
+        border: Border.all(color: AppTheme.mint.withValues(alpha: 0.24)),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(23),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: 180, maxHeight: maxHeight),
+          child: SizedBox(
+            width: double.infinity,
+            child: dto.imageUrl != null
+                ? ColoredBox(
+                    color: AppTheme.primarySurface.withValues(alpha: 0.65),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Image.network(
+                        dto.imageUrl!,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, _, _) => const _ImageFallback(),
+                      ),
+                    ),
+                  )
+                : const _ImageFallback(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildDetails(BuildContext context, ScanResultDto dto) {
     final textTheme = Theme.of(context).textTheme;
-    final dto = widget.result;
     final scan = dto.scan;
     final statusColor = healthStatusColor(scan.healthStatus);
+
+    return [
+      GlassCard(
+        enableBlur: true,
+        opacity: 0.48,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        displayTitleForScan(dto),
+                        style: textTheme.headlineSmall,
+                      ),
+                      if (scan.scientificName != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          scan.scientificName!,
+                          style: textTheme.bodySmall?.copyWith(
+                            fontStyle: FontStyle.italic,
+                            color: AppTheme.mint,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    color: statusColor.withValues(alpha: 0.18),
+                    border: Border.all(
+                      color: statusColor.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: Text(
+                    formatHealthStatusLabel(scan.healthStatus),
+                    style: textTheme.labelSmall?.copyWith(
+                      color: statusColor,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              formatScanTimestamp(scan.createdAt),
+              style: textTheme.labelSmall?.copyWith(
+                color: AppTheme.secondaryText,
+              ),
+            ),
+            if (scan.healthScore != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                'Health Score: ${scan.healthScore}/100',
+                style: textTheme.titleSmall?.copyWith(
+                  color: AppTheme.mint,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      if (dto.hasMlAiConflict && dto.conflictNote != null) ...[
+        const SizedBox(height: 12),
+        GlassCard(
+          opacity: 0.35,
+          tintColor: const Color(0xFFF6E1DD),
+          borderColor: AppTheme.error.withValues(alpha: 0.5),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.compare_arrows_rounded, color: AppTheme.error),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'ML & AI Disagreement',
+                      style: textTheme.titleSmall?.copyWith(
+                        color: AppTheme.error,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(dto.conflictNote!, style: textTheme.bodySmall),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+      const SizedBox(height: 14),
+      GlassCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.memory_rounded, color: AppTheme.emerald),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'On-Device ML Result',
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            if (dto.mlPredictions.isEmpty)
+              Text(
+                'Status: ${scan.mlStatus.name} — no on-device prediction stored.',
+                style: textTheme.bodySmall,
+              )
+            else
+              for (final pred in dto.mlPredictions) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        PlantMLService.formatLabel(pred.label),
+                        style: textTheme.bodyMedium,
+                      ),
+                    ),
+                    Text(
+                      '${(pred.confidence * 100).toStringAsFixed(1)}%',
+                      style: textTheme.labelLarge?.copyWith(
+                        color: AppTheme.mint,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: LinearProgressIndicator(
+                    value: pred.confidence.clamp(0.0, 1.0),
+                    minHeight: 6,
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+            if (scan.mlModelName != null)
+              Text(
+                'Model: ${scan.mlModelName} ${scan.mlModelVersion ?? ''}',
+                style: textTheme.labelSmall,
+              ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 14),
+      GlassCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.auto_awesome_outlined, color: AppTheme.mint),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    scan.aiModelName != null
+                        ? 'Cloud Analysis Record (${scan.aiModelName})'
+                        : 'Cloud Analysis Record',
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            if (scan.aiSummary != null && scan.aiSummary!.isNotEmpty)
+              Text(scan.aiSummary!, style: textTheme.bodyMedium)
+            else
+              Text(
+                'AI status: ${scan.aiStatus.name}.',
+                style: textTheme.bodySmall,
+              ),
+            if (dto.issues.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text('Observed Possibilities', style: textTheme.labelLarge),
+              const SizedBox(height: 6),
+              for (final issue in dto.issues)
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: AppTheme.secondarySurface.withValues(alpha: 0.45),
+                    border: Border.all(
+                      color: AppTheme.mint.withValues(alpha: 0.14),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${issue.name} • ${issue.severity} • ${(issue.confidence * 100).toStringAsFixed(0)}%',
+                        style: textTheme.labelLarge?.copyWith(
+                          color: AppTheme.warning,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(issue.symptoms, style: textTheme.bodySmall),
+                      const SizedBox(height: 3),
+                      Text(
+                        'Next step: ${issue.treatment}',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: AppTheme.mint,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+            if (scan.careWatering != null ||
+                scan.careLight != null ||
+                scan.careSoil != null) ...[
+              const SizedBox(height: 10),
+              Text('Care Guidance', style: textTheme.labelLarge),
+              const SizedBox(height: 6),
+              if (scan.careWatering != null)
+                _DetailCareLine('Watering', scan.careWatering!),
+              if (scan.careLight != null)
+                _DetailCareLine('Light', scan.careLight!),
+              if (scan.careSoil != null)
+                _DetailCareLine('Soil', scan.careSoil!),
+              if (scan.careHumidity != null)
+                _DetailCareLine('Humidity', scan.careHumidity!),
+              if (scan.careToxicity != null)
+                _DetailCareLine('Safety', scan.careToxicity!),
+            ],
+          ],
+        ),
+      ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dto = widget.result;
+    final scan = dto.scan;
+    final topInset = MediaQuery.paddingOf(context).top + kToolbarHeight + 16;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -98,287 +389,55 @@ class _ScanDetailPageState extends ConsumerState<ScanDetailPage> {
         ],
       ),
       body: BotanicalBackground(
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(
-            18,
-            MediaQuery.paddingOf(context).top + kToolbarHeight + 16,
-            18,
-            32,
-          ),
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(24),
-              child: AspectRatio(
-                aspectRatio: 4 / 3,
-                child: dto.imageUrl != null
-                    ? Image.network(
-                        dto.imageUrl!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => const _ImageFallback(),
-                      )
-                    : const _ImageFallback(),
-              ),
-            ),
-            const SizedBox(height: 16),
-            GlassCard(
-              enableBlur: true,
-              opacity: 0.48,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final vp = Responsive.classForWidth(constraints.maxWidth);
+            final padH = Responsive.horizontalPadding(vp);
+            final isDesktopTwoCol =
+                MediaQuery.sizeOf(context).width >=
+                    Responsive.twoColumnReportBreakpoint &&
+                constraints.maxWidth >= 960;
+            final maxW = vp == ViewportClass.desktop
+                ? Responsive.desktopMaxContentWidth
+                : (vp == ViewportClass.tablet
+                      ? Responsive.tabletMaxContentWidth
+                      : double.infinity);
+
+            return ResponsiveContentFrame(
+              maxWidth: maxW,
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(padH, topInset, padH, 32),
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              displayTitleForScan(dto),
-                              style: textTheme.headlineSmall,
-                            ),
-                            if (scan.scientificName != null) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                scan.scientificName!,
-                                style: textTheme.bodySmall?.copyWith(
-                                  fontStyle: FontStyle.italic,
-                                  color: AppTheme.mint,
-                                ),
-                              ),
-                            ],
-                          ],
+                  if (isDesktopTwoCol)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 5,
+                          child: _buildImageCard(dto, 440),
                         ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          color: statusColor.withValues(alpha: 0.18),
-                          border: Border.all(
-                            color: statusColor.withValues(alpha: 0.45),
+                        const SizedBox(width: 24),
+                        Expanded(
+                          flex: 7,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: _buildDetails(context, dto),
                           ),
                         ),
-                        child: Text(
-                          formatHealthStatusLabel(scan.healthStatus),
-                          style: textTheme.labelSmall?.copyWith(
-                            color: statusColor,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    formatScanTimestamp(scan.createdAt),
-                    style: textTheme.labelSmall?.copyWith(
-                      color: AppTheme.secondaryText,
-                    ),
-                  ),
-                  if (scan.healthScore != null) ...[
-                    const SizedBox(height: 10),
-                    Text(
-                      'Health Score: ${scan.healthScore}/100',
-                      style: textTheme.titleSmall?.copyWith(
-                        color: AppTheme.mint,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            if (dto.hasMlAiConflict && dto.conflictNote != null) ...[
-              const SizedBox(height: 12),
-              GlassCard(
-                opacity: 0.35,
-                tintColor: const Color(0xFFF6E1DD),
-                borderColor: AppTheme.error.withValues(alpha: 0.5),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(
-                      Icons.compare_arrows_rounded,
-                      color: AppTheme.error,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'ML & AI Disagreement',
-                            style: textTheme.titleSmall?.copyWith(
-                              color: AppTheme.error,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(dto.conflictNote!, style: textTheme.bodySmall),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-            const SizedBox(height: 14),
-            GlassCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.memory_rounded, color: AppTheme.emerald),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'On-Device ML Result',
-                          style: textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  if (dto.mlPredictions.isEmpty)
-                    Text(
-                      'Status: ${scan.mlStatus.name} — no on-device prediction stored.',
-                      style: textTheme.bodySmall,
+                      ],
                     )
-                  else
-                    for (final pred in dto.mlPredictions) ...[
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              PlantMLService.formatLabel(pred.label),
-                              style: textTheme.bodyMedium,
-                            ),
-                          ),
-                          Text(
-                            '${(pred.confidence * 100).toStringAsFixed(1)}%',
-                            style: textTheme.labelLarge?.copyWith(
-                              color: AppTheme.mint,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
-                        child: LinearProgressIndicator(
-                          value: pred.confidence.clamp(0.0, 1.0),
-                          minHeight: 6,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                  if (scan.mlModelName != null)
-                    Text(
-                      'Model: ${scan.mlModelName} ${scan.mlModelVersion ?? ''}',
-                      style: textTheme.labelSmall,
+                  else ...[
+                    _buildImageCard(
+                      dto,
+                      vp == ViewportClass.tablet ? 320 : 280,
                     ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            GlassCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.auto_awesome_outlined,
-                        color: AppTheme.mint,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          scan.aiModelName != null
-                              ? 'Cloud Analysis Record (${scan.aiModelName})'
-                              : 'Cloud Analysis Record',
-                          style: textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  if (scan.aiSummary != null && scan.aiSummary!.isNotEmpty)
-                    Text(scan.aiSummary!, style: textTheme.bodyMedium)
-                  else
-                    Text(
-                      'AI status: ${scan.aiStatus.name}.',
-                      style: textTheme.bodySmall,
-                    ),
-                  if (dto.issues.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    Text('Observed Possibilities', style: textTheme.labelLarge),
-                    const SizedBox(height: 6),
-                    for (final issue in dto.issues)
-                      Container(
-                        width: double.infinity,
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: AppTheme.secondarySurface.withValues(
-                            alpha: 0.45,
-                          ),
-                          border: Border.all(
-                            color: AppTheme.mint.withValues(alpha: 0.14),
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '${issue.name} • ${issue.severity} • ${(issue.confidence * 100).toStringAsFixed(0)}%',
-                              style: textTheme.labelLarge?.copyWith(
-                                color: AppTheme.warning,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(issue.symptoms, style: textTheme.bodySmall),
-                            const SizedBox(height: 3),
-                            Text(
-                              'Next step: ${issue.treatment}',
-                              style: textTheme.bodySmall?.copyWith(
-                                color: AppTheme.mint,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                  if (scan.careWatering != null ||
-                      scan.careLight != null ||
-                      scan.careSoil != null) ...[
-                    const SizedBox(height: 10),
-                    Text('Care Guidance', style: textTheme.labelLarge),
-                    const SizedBox(height: 6),
-                    if (scan.careWatering != null)
-                      _DetailCareLine('Watering', scan.careWatering!),
-                    if (scan.careLight != null)
-                      _DetailCareLine('Light', scan.careLight!),
-                    if (scan.careSoil != null)
-                      _DetailCareLine('Soil', scan.careSoil!),
-                    if (scan.careHumidity != null)
-                      _DetailCareLine('Humidity', scan.careHumidity!),
-                    if (scan.careToxicity != null)
-                      _DetailCareLine('Safety', scan.careToxicity!),
+                    const SizedBox(height: 16),
+                    ..._buildDetails(context, dto),
                   ],
                 ],
               ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );

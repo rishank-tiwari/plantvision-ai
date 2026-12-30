@@ -53,6 +53,7 @@ class HomeDashboardScreen extends ConsumerWidget {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      constraints: const BoxConstraints(maxWidth: 680),
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -101,6 +102,7 @@ class HomeDashboardScreen extends ConsumerWidget {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 680),
       builder: (ctx) => DraggableScrollableSheet(
         expand: false,
         initialChildSize: 0.62,

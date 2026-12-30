@@ -15,9 +15,11 @@ class Responsive {
 
   static const double tabletBreakpoint = 600;
   static const double desktopBreakpoint = 1024;
+  static const double twoColumnReportBreakpoint = 1200;
   static const double wideDesktopBreakpoint = 1440;
 
   static const double tabletMaxContentWidth = 920;
+  static const double scannerMaxContentWidth = 1100;
   static const double desktopMaxContentWidth = 1280;
   static const double secondaryPageMaxWidth = 960;
 

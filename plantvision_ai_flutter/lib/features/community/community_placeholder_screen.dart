@@ -120,8 +120,8 @@ class CommunityPlaceholderScreen extends ConsumerWidget {
                         const SizedBox(height: 8),
                         Text(
                           isHindi
-                              ? 'CommunityEndpoint अभी सर्वर पर उपलब्ध नहीं है। हम कोई नकली पोस्ट या सदस्य नहीं दिखाते।'
-                              : 'The `community_post` database table exists, but the Serverpod `CommunityEndpoint` is not built yet. No fake members or sample posts are shown.',
+                              ? 'समुदाय सुविधा अभी निर्माणाधीन है। लाइव फ़ीड जुड़ने तक कोई नकली पोस्ट या सदस्य नहीं दिखाए जाते।'
+                              : 'The community feed is still under development. No sample posts or fabricated members are displayed until the live feed is launched.',
                           textAlign: TextAlign.center,
                           style: textTheme.bodySmall?.copyWith(height: 1.45),
                         ),

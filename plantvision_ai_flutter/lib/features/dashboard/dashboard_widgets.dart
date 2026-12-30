@@ -1,6 +1,7 @@
 import 'dart:io';
 
 // Serverpod's Flutter packages still build on package:flutter/material.dart.
+import 'package:flutter/foundation.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -642,6 +643,7 @@ class RecentScansSection extends StatelessWidget {
                       : '—';
                   final imgPath = rec.localImagePath;
                   final hasFile =
+                      !kIsWeb &&
                       imgPath != null &&
                       imgPath.isNotEmpty &&
                       File(imgPath).existsSync();

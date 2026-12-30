@@ -19,10 +19,11 @@ Future<void> showCropInfoSheet(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
+    constraints: const BoxConstraints(maxWidth: 680),
     builder: (sheetContext) {
       final textTheme = Theme.of(sheetContext).textTheme;
       return SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,

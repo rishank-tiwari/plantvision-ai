@@ -1,16 +1,23 @@
-﻿import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 // Serverpod's Flutter packages still build on package:flutter/material.dart.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../core/layout/responsive.dart';
 import '../../core/services/offline_disease_report_service.dart';
 import '../../core/services/plant_ml_service.dart';
 import '../../core/theme/app_theme.dart';
 import 'glass/glass.dart';
 
 /// Shared offline-first Plant Disease Report renderer preserving PlantVision AI's
-/// soft-green glassmorphism design system.
+/// soft-green glassmorphism design system across mobile, tablet, and desktop.
+///
+/// - Desktop (`>= 1200px` viewport): balanced two-column dashboard with a
+///   height-capped `BoxFit.contain` leaf preview on the left and diagnosis
+///   summary + expandable sections on the right.
+/// - Tablet (`600–1199px`): stacked layout with controlled image height so the
+///   diagnosis summary appears near the top.
+/// - Mobile (`< 600px`): compact stacked layout keeping all sections scrollable.
 class OfflineReportView extends StatelessWidget {
   const OfflineReportView({
     super.key,
@@ -53,55 +60,94 @@ class OfflineReportView extends StatelessWidget {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final statusColor = _statusColor();
-    final confText = report.predictionConfidence != null
-        ? '${(report.predictionConfidence! * 100).toStringAsFixed(1)}%'
-        : 'N/A';
+  String _effectiveUncertaintyNote() {
+    final existing = report.uncertaintyNote?.trim() ?? '';
+    if (existing.isNotEmpty) {
+      if (report.reportState == OfflineReportState.unavailable &&
+          kIsWeb &&
+          !existing.contains(
+            'On-device ML diagnosis runs natively on Android devices.',
+          )) {
+        return '$existing On-device ML diagnosis runs natively on Android devices.';
+      }
+      return existing;
+    }
+    if (report.reportState == OfflineReportState.unavailable && kIsWeb) {
+      return 'On-device ML diagnosis runs natively on Android devices.';
+    }
+    return '';
+  }
+
+  Widget _buildImageCard({required double maxHeight, double minHeight = 180}) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        color: AppTheme.glassSurface.withValues(alpha: 0.48),
+        border: Border.all(color: AppTheme.mint.withValues(alpha: 0.24)),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.darkForestGreen.withValues(alpha: 0.12),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(23),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: minHeight,
+            maxHeight: maxHeight,
+          ),
+          child: SizedBox(
+            width: double.infinity,
+            child: imageBytes != null
+                ? ColoredBox(
+                    color: AppTheme.primarySurface.withValues(alpha: 0.65),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Image.memory(
+                        imageBytes!,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, _, _) => const _MissingImageTile(
+                          label: 'Preview could not be rendered',
+                        ),
+                      ),
+                    ),
+                  )
+                : const _MissingImageTile(label: 'No image preview attached'),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBanners() {
+    final uncertaintyNote = _effectiveUncertaintyNote();
+    final showUncertainty =
+        uncertaintyNote.isNotEmpty &&
+        report.reportState != OfflineReportState.confident;
+    final hasQuality =
+        qualityWarning != null && qualityWarning!.trim().isNotEmpty;
+
+    if (!hasQuality && !showUncertainty) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (imageBytes != null) ...[
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: AppTheme.mint.withValues(alpha: 0.24)),
-              boxShadow: [
-                BoxShadow(
-                  color: AppTheme.darkForestGreen.withValues(alpha: 0.12),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(23),
-              child: AspectRatio(
-                aspectRatio: 4 / 3,
-                child: Image.memory(imageBytes!, fit: BoxFit.cover),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
-
-        if (qualityWarning != null && qualityWarning!.trim().isNotEmpty)
+        if (hasQuality)
           _StatusBanner(
             icon: Icons.wb_sunny_outlined,
             title: 'Image Quality Warning',
             message: qualityWarning!,
             color: AppTheme.warning,
           ),
-
-        if (report.uncertaintyNote != null &&
-            report.uncertaintyNote!.trim().isNotEmpty &&
-            report.reportState != OfflineReportState.confident)
+        if (showUncertainty)
           _StatusBanner(
             icon: report.reportState == OfflineReportState.unavailable
-                ? Icons.memory_outlined
+                ? (kIsWeb
+                      ? Icons.phone_android_outlined
+                      : Icons.memory_outlined)
                 : (report.reportState == OfflineReportState.unsupported
                       ? Icons.block_rounded
                       : Icons.help_outline_rounded),
@@ -112,278 +158,394 @@ class OfflineReportView extends StatelessWidget {
                       : (report.reportState == OfflineReportState.unsupported
                             ? 'Unsupported Image — No Diagnosis Issued'
                             : 'On-Device Diagnosis Unavailable')),
-            message: report.uncertaintyNote!,
-            color: (report.reportState == OfflineReportState.unavailable ||
+            message: uncertaintyNote,
+            color:
+                (report.reportState == OfflineReportState.unavailable ||
                     report.reportState == OfflineReportState.unsupported)
                 ? AppTheme.error
                 : AppTheme.warning,
           ),
+      ],
+    );
+  }
 
-        // Summary Header Card
-        GlassCard(
-          enableBlur: true,
-          opacity: 0.50,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildSummaryCard(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final statusColor = _statusColor();
+    final confText = report.predictionConfidence != null
+        ? '${(report.predictionConfidence! * 100).toStringAsFixed(1)}%'
+        : 'N/A';
+
+    return GlassCard(
+      enableBlur: true,
+      opacity: 0.50,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.offline_bolt_outlined,
-                    color: AppTheme.emerald,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Plant Disease Report — On-Device AI',
-                      style: textTheme.titleMedium,
-                    ),
-                  ),
-                ],
+              const Icon(
+                Icons.offline_bolt_outlined,
+                color: AppTheme.emerald,
+                size: 20,
               ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  _BadgeChip(
-                    label: _statusLabel(),
-                    color: statusColor,
-                  ),
-                  _BadgeChip(
-                    label: 'Offline • Local',
-                    color: AppTheme.mint,
-                  ),
-                  if (report.predictionConfidence != null)
-                    _BadgeChip(
-                      label: 'Confidence: $confText',
-                      color: AppTheme.emerald,
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                report.cropName,
-                style: textTheme.labelLarge?.copyWith(color: AppTheme.mint),
-              ),
-              const SizedBox(height: 2),
-              Text(report.diseaseName, style: textTheme.headlineSmall),
-              if (report.reportState == OfflineReportState.lowConfidence) ...[
-                const SizedBox(height: 8),
-                Text(
-                  'A reliability or image-quality check flagged this scan. Treat the reference guidance below as informational only until confirmed with a clearer single-leaf photo or expert.',
-                  style: textTheme.bodySmall?.copyWith(color: AppTheme.warning),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Plant Disease Report — On-Device AI',
+                  style: textTheme.titleMedium,
                 ),
-              ],
-              const SizedBox(height: 10),
-              Text(
-                'Model: ${report.modelName} • ${report.modelVersion}  |  KB: ${report.knowledgeBaseVersion}',
-                style: textTheme.labelSmall,
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 12),
-
-        // Top-3 Predictions Card
-        if (report.topPredictions.isNotEmpty) ...[
-          GlassCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.bar_chart_rounded, color: AppTheme.emerald),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Top-3 Model Predictions (38-Class)',
-                        style: textTheme.titleMedium,
-                      ),
-                    ),
-                  ],
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              _BadgeChip(label: _statusLabel(), color: statusColor),
+              _BadgeChip(
+                label:
+                    report.reportState == OfflineReportState.unavailable &&
+                        kIsWeb
+                    ? 'Web Preview'
+                    : 'Offline • Local',
+                color: AppTheme.mint,
+              ),
+              if (report.predictionConfidence != null)
+                _BadgeChip(
+                  label: 'Confidence: $confText',
+                  color: AppTheme.emerald,
                 ),
-                const SizedBox(height: 12),
-                for (var i = 0; i < report.topPredictions.length; i++) ...[
-                  _PredictionBar(
-                    label: PlantMLService.formatLabel(
-                      report.topPredictions[i].label,
-                    ),
-                    confidence: report.topPredictions[i].confidence,
-                    highlighted:
-                        i == 0 &&
-                        report.reportState == OfflineReportState.confident,
-                  ),
-                  if (i < report.topPredictions.length - 1)
-                    const SizedBox(height: 10),
-                ],
-                const SizedBox(height: 8),
-                Text(
-                  'Note: Confidence is relative model probability across 38 classes — not diagnostic certainty or disease severity.',
-                  style: textTheme.labelSmall?.copyWith(
-                    color: AppTheme.secondaryText.withValues(alpha: 0.85),
-                  ),
-                ),
-              ],
-            ),
+            ],
           ),
           const SizedBox(height: 12),
+          Text(
+            report.cropName,
+            style: textTheme.labelLarge?.copyWith(color: AppTheme.mint),
+          ),
+          const SizedBox(height: 2),
+          Text(report.diseaseName, style: textTheme.headlineSmall),
+          if (report.reportState == OfflineReportState.lowConfidence) ...[
+            const SizedBox(height: 8),
+            Text(
+              'A reliability or image-quality check flagged this scan. Treat the reference guidance below as informational only until confirmed with a clearer single-leaf photo or expert.',
+              style: textTheme.bodySmall?.copyWith(color: AppTheme.warning),
+            ),
+          ],
+          if (report.reportState == OfflineReportState.unavailable &&
+              kIsWeb) ...[
+            const SizedBox(height: 8),
+            Text(
+              'On-device ML diagnosis runs natively on Android devices.',
+              style: textTheme.bodySmall?.copyWith(color: AppTheme.error),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Text(
+            'Model: ${report.modelName} • ${report.modelVersion}  |  KB: ${report.knowledgeBaseVersion}',
+            style: textTheme.labelSmall,
+          ),
         ],
+      ),
+    );
+  }
 
-        // Expandable Report Sections
-        if (report.diseaseOverview.isNotEmpty)
-          _ReportSectionCard(
-            icon: Icons.info_outline_rounded,
-            title: 'Disease Overview',
-            initiallyExpanded: true,
-            child: Text(report.diseaseOverview, style: textTheme.bodyMedium),
+  Widget _buildPredictionsCard(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.bar_chart_rounded, color: AppTheme.emerald),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Top-3 Model Predictions (38-Class)',
+                  style: textTheme.titleMedium,
+                ),
+              ),
+            ],
           ),
-
-        if (report.symptoms.isNotEmpty)
-          _ReportSectionCard(
-            icon: Icons.visibility_outlined,
-            title: 'Common Symptoms',
-            initiallyExpanded: true,
-            child: _BulletList(items: report.symptoms),
-          ),
-
-        if (report.possibleCauses.isNotEmpty ||
-            report.pathogenInformation.isNotEmpty)
-          _ReportSectionCard(
-            icon: Icons.biotech_outlined,
-            title: 'Causes & Pathogen Information',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (report.pathogenInformation.isNotEmpty) ...[
-                  Text(
-                    report.pathogenInformation,
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.mint,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                ],
-                if (report.possibleCauses.isNotEmpty)
-                  _BulletList(items: report.possibleCauses),
-              ],
+          const SizedBox(height: 12),
+          for (var i = 0; i < report.topPredictions.length; i++) ...[
+            _PredictionBar(
+              label: PlantMLService.formatLabel(report.topPredictions[i].label),
+              confidence: report.topPredictions[i].confidence,
+              highlighted:
+                  i == 0 && report.reportState == OfflineReportState.confident,
+            ),
+            if (i < report.topPredictions.length - 1)
+              const SizedBox(height: 10),
+          ],
+          const SizedBox(height: 8),
+          Text(
+            'Note: Confidence is relative model probability across 38 classes — not diagnostic certainty or disease severity.',
+            style: textTheme.labelSmall?.copyWith(
+              color: AppTheme.secondaryText.withValues(alpha: 0.85),
             ),
           ),
+        ],
+      ),
+    );
+  }
 
-        if (report.favorableConditions.isNotEmpty ||
-            report.spreadInformation.isNotEmpty)
-          _ReportSectionCard(
-            icon: Icons.cloud_outlined,
-            title: 'Favorable Conditions & Spread',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (report.favorableConditions.isNotEmpty) ...[
-                  Text(
-                    'Conditions',
-                    style: textTheme.labelLarge?.copyWith(color: AppTheme.mint),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(report.favorableConditions, style: textTheme.bodySmall),
-                  const SizedBox(height: 10),
-                ],
-                if (report.spreadInformation.isNotEmpty) ...[
-                  Text(
-                    'How It Spreads',
-                    style: textTheme.labelLarge?.copyWith(color: AppTheme.mint),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(report.spreadInformation, style: textTheme.bodySmall),
-                ],
-              ],
-            ),
-          ),
-
-        if (report.managementRecommendations.isNotEmpty)
-          _ReportSectionCard(
-            icon: Icons.medical_services_outlined,
-            title: 'Management Recommendations',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (report.immediateManagement.isNotEmpty) ...[
-                  Text(
-                    'Immediate Actions',
-                    style: textTheme.labelLarge?.copyWith(
-                      color: AppTheme.emerald,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  _BulletList(items: report.immediateManagement),
-                ],
-                if (report.longTermManagement.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    'Long-Term Management',
-                    style: textTheme.labelLarge?.copyWith(color: AppTheme.mint),
-                  ),
-                  const SizedBox(height: 6),
-                  _BulletList(items: report.longTermManagement),
-                ],
-              ],
-            ),
-          ),
-
-        if (report.prevention.isNotEmpty)
-          _ReportSectionCard(
-            icon: Icons.shield_outlined,
-            title: 'Prevention',
-            child: _BulletList(items: report.prevention),
-          ),
-
-        if (report.monitoringGuidance.isNotEmpty)
-          _ReportSectionCard(
-            icon: Icons.track_changes_outlined,
-            title: 'Recovery & Monitoring',
-            child: Text(report.monitoringGuidance, style: textTheme.bodyMedium),
-          ),
-
-        if (report.expertAdvice.isNotEmpty)
-          _ReportSectionCard(
-            icon: Icons.support_agent_outlined,
-            title: 'When to Consult Experts',
-            accentColor: AppTheme.warning,
-            child: Text(report.expertAdvice, style: textTheme.bodyMedium),
-          ),
-
+  List<Widget> _buildSectionCards(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return [
+      if (report.diseaseOverview.isNotEmpty)
         _ReportSectionCard(
-          icon: Icons.menu_book_outlined,
-          title: 'Sources & Diagnosis Limitations',
+          icon: Icons.info_outline_rounded,
+          title: 'Disease Overview',
+          initiallyExpanded: true,
+          child: Text(report.diseaseOverview, style: textTheme.bodyMedium),
+        ),
+      if (report.symptoms.isNotEmpty)
+        _ReportSectionCard(
+          icon: Icons.visibility_outlined,
+          title: 'Common Symptoms',
+          initiallyExpanded: true,
+          child: _BulletList(items: report.symptoms),
+        ),
+      if (report.possibleCauses.isNotEmpty ||
+          report.pathogenInformation.isNotEmpty)
+        _ReportSectionCard(
+          icon: Icons.biotech_outlined,
+          title: 'Causes & Pathogen Information',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (report.sourceReferences.isNotEmpty) ...[
+              if (report.pathogenInformation.isNotEmpty) ...[
                 Text(
-                  'Agricultural References',
+                  report.pathogenInformation,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.mint,
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              if (report.possibleCauses.isNotEmpty)
+                _BulletList(items: report.possibleCauses),
+            ],
+          ),
+        ),
+      if (report.favorableConditions.isNotEmpty ||
+          report.spreadInformation.isNotEmpty)
+        _ReportSectionCard(
+          icon: Icons.cloud_outlined,
+          title: 'Favorable Conditions & Spread',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (report.favorableConditions.isNotEmpty) ...[
+                Text(
+                  'Conditions',
+                  style: textTheme.labelLarge?.copyWith(color: AppTheme.mint),
+                ),
+                const SizedBox(height: 4),
+                Text(report.favorableConditions, style: textTheme.bodySmall),
+                const SizedBox(height: 10),
+              ],
+              if (report.spreadInformation.isNotEmpty) ...[
+                Text(
+                  'How It Spreads',
+                  style: textTheme.labelLarge?.copyWith(color: AppTheme.mint),
+                ),
+                const SizedBox(height: 4),
+                Text(report.spreadInformation, style: textTheme.bodySmall),
+              ],
+            ],
+          ),
+        ),
+      if (report.managementRecommendations.isNotEmpty)
+        _ReportSectionCard(
+          icon: Icons.medical_services_outlined,
+          title: 'Management Recommendations',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (report.immediateManagement.isNotEmpty) ...[
+                Text(
+                  'Immediate Actions',
+                  style: textTheme.labelLarge?.copyWith(
+                    color: AppTheme.emerald,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                _BulletList(items: report.immediateManagement),
+              ],
+              if (report.longTermManagement.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  'Long-Term Management',
                   style: textTheme.labelLarge?.copyWith(color: AppTheme.mint),
                 ),
                 const SizedBox(height: 6),
-                _BulletList(items: report.sourceReferences),
-                const SizedBox(height: 12),
+                _BulletList(items: report.longTermManagement),
               ],
-              Text(
-                'Model Limitations',
-                style: textTheme.labelLarge?.copyWith(color: AppTheme.warning),
-              ),
-              const SizedBox(height: 6),
-              _BulletList(items: report.diagnosisLimitations),
             ],
           ),
         ),
+      if (report.prevention.isNotEmpty)
+        _ReportSectionCard(
+          icon: Icons.shield_outlined,
+          title: 'Prevention',
+          child: _BulletList(items: report.prevention),
+        ),
+      if (report.monitoringGuidance.isNotEmpty)
+        _ReportSectionCard(
+          icon: Icons.track_changes_outlined,
+          title: 'Recovery & Monitoring',
+          child: Text(report.monitoringGuidance, style: textTheme.bodyMedium),
+        ),
+      if (report.expertAdvice.isNotEmpty)
+        _ReportSectionCard(
+          icon: Icons.support_agent_outlined,
+          title: 'When to Consult Experts',
+          accentColor: AppTheme.warning,
+          child: Text(report.expertAdvice, style: textTheme.bodyMedium),
+        ),
+      _ReportSectionCard(
+        icon: Icons.menu_book_outlined,
+        title: 'Sources & Diagnosis Limitations',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (report.sourceReferences.isNotEmpty) ...[
+              Text(
+                'Agricultural References',
+                style: textTheme.labelLarge?.copyWith(color: AppTheme.mint),
+              ),
+              const SizedBox(height: 6),
+              _BulletList(items: report.sourceReferences),
+              const SizedBox(height: 12),
+            ],
+            Text(
+              'Model Limitations',
+              style: textTheme.labelLarge?.copyWith(color: AppTheme.warning),
+            ),
+            const SizedBox(height: 6),
+            _BulletList(items: report.diagnosisLimitations),
+          ],
+        ),
+      ),
+    ];
+  }
 
-        if (footerActions != null) ...[
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final viewportWidth = MediaQuery.sizeOf(context).width;
+        final isDesktopTwoCol =
+            viewportWidth >= Responsive.twoColumnReportBreakpoint &&
+            constraints.maxWidth >= 960;
+        final isTablet =
+            !isDesktopTwoCol && viewportWidth >= Responsive.tabletBreakpoint;
+
+        if (isDesktopTwoCol) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 5,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildImageCard(maxHeight: 440, minHeight: 240),
+                    if (report.topPredictions.isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      _buildPredictionsCard(context),
+                    ],
+                    if (footerActions != null) ...[
+                      const SizedBox(height: 14),
+                      footerActions!,
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 24),
+              Expanded(
+                flex: 7,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildBanners(),
+                    _buildSummaryCard(context),
+                    const SizedBox(height: 12),
+                    ..._buildSectionCards(context),
+                  ],
+                ),
+              ),
+            ],
+          );
+        }
+
+        final stackedImageMaxHeight = isTablet ? 320.0 : 280.0;
+        final gap = isTablet ? 14.0 : 12.0;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (imageBytes != null) ...[
+              _buildImageCard(
+                maxHeight: stackedImageMaxHeight,
+                minHeight: 160,
+              ),
+              SizedBox(height: gap),
+            ],
+            _buildBanners(),
+            _buildSummaryCard(context),
+            SizedBox(height: gap),
+            if (report.topPredictions.isNotEmpty) ...[
+              _buildPredictionsCard(context),
+              SizedBox(height: gap),
+            ],
+            ..._buildSectionCards(context),
+            if (footerActions != null) ...[
+              const SizedBox(height: 8),
+              footerActions!,
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _MissingImageTile extends StatelessWidget {
+  const _MissingImageTile({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      alignment: Alignment.center,
+      color: AppTheme.primarySurface.withValues(alpha: 0.5),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.eco_outlined,
+            size: 46,
+            color: AppTheme.mint.withValues(alpha: 0.75),
+          ),
           const SizedBox(height: 10),
-          footerActions!,
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: AppTheme.secondaryText,
+            ),
+          ),
         ],
-      ],
+      ),
     );
   }
 }

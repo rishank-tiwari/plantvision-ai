@@ -1,11 +1,11 @@
 {
-    "name": "plantvision_ai",
-    "short_name": "plantvision_ai",
+    "name": "PlantVision AI",
+    "short_name": "PlantVision AI",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F4F2E8",
+    "theme_color": "#287447",
+    "description": "PlantVision AI — Smart crop care companion with offline-first Android plant disease diagnosis.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

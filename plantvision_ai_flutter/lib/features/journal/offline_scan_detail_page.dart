@@ -1,10 +1,11 @@
-﻿import 'dart:typed_data';
+import 'dart:typed_data';
 
 // Serverpod's Flutter packages still build on package:flutter/material.dart.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/layout/responsive.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/glass/glass.dart';
 import '../../shared/widgets/offline_report_view.dart';
@@ -55,7 +56,10 @@ class _OfflineScanDetailPageState extends ConsumerState<OfflineScanDetailPage> {
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Delete', style: TextStyle(color: AppTheme.error)),
+            child: const Text(
+              'Delete',
+              style: TextStyle(color: AppTheme.error),
+            ),
           ),
         ],
       ),
@@ -87,22 +91,37 @@ class _OfflineScanDetailPageState extends ConsumerState<OfflineScanDetailPage> {
         ],
       ),
       body: BotanicalBackground(
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(18, topInset, 18, 32),
-          children: [
-            OfflineReportView(
-              report: widget.record.report,
-              imageBytes: _imageBytes,
-              qualityWarning: widget.record.qualityWarning,
-              footerActions: GlassButton(
-                label: _deleting ? 'Deleting...' : 'Delete Saved Report',
-                icon: Icons.delete_outline_rounded,
-                variant: GlassButtonVariant.secondary,
-                expand: true,
-                onPressed: _deleting ? null : _confirmAndDelete,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final vp = Responsive.classForWidth(constraints.maxWidth);
+            final padH = Responsive.horizontalPadding(vp);
+            final maxW = vp == ViewportClass.desktop
+                ? Responsive.desktopMaxContentWidth
+                : (vp == ViewportClass.tablet
+                      ? Responsive.tabletMaxContentWidth
+                      : double.infinity);
+
+            return ResponsiveContentFrame(
+              maxWidth: maxW,
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(padH, topInset, padH, 32),
+                children: [
+                  OfflineReportView(
+                    report: widget.record.report,
+                    imageBytes: _imageBytes,
+                    qualityWarning: widget.record.qualityWarning,
+                    footerActions: GlassButton(
+                      label: _deleting ? 'Deleting...' : 'Delete Saved Report',
+                      icon: Icons.delete_outline_rounded,
+                      variant: GlassButtonVariant.secondary,
+                      expand: true,
+                      onPressed: _deleting ? null : _confirmAndDelete,
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );

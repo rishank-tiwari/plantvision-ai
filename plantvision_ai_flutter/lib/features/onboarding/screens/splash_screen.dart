@@ -82,61 +82,64 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       body: BotanicalBackground(
         child: SafeArea(
           child: Center(
-            child: FadeTransition(
-              opacity: _fade,
-              child: ScaleTransition(
-                scale: _scale,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    GlassCard(
-                      enableBlur: true,
-                      blurSigma: 14,
-                      borderRadius: 34,
-                      opacity: 0.40,
-                      padding: const EdgeInsets.all(18),
-                      borderColor: AppTheme.emerald.withValues(alpha: 0.40),
-                      child: const PlantVisionLogo(size: 84),
-                    ),
-                    const SizedBox(height: 26),
-                    Text(
-                      'PlantVision AI',
-                      style: textTheme.displaySmall?.copyWith(
-                        color: AppTheme.primaryText,
-                        letterSpacing: -0.6,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: FadeTransition(
+                opacity: _fade,
+                child: ScaleTransition(
+                  scale: _scale,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      GlassCard(
+                        enableBlur: true,
+                        blurSigma: 14,
+                        borderRadius: 34,
+                        opacity: 0.40,
+                        padding: const EdgeInsets.all(18),
+                        borderColor: AppTheme.emerald.withValues(alpha: 0.40),
+                        child: const PlantVisionLogo(size: 84),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        color: AppTheme.glassSurface.withValues(alpha: 0.45),
-                        border: Border.all(
-                          color: AppTheme.mint.withValues(alpha: 0.18),
+                      const SizedBox(height: 26),
+                      Text(
+                        'PlantVision AI',
+                        style: textTheme.displaySmall?.copyWith(
+                          color: AppTheme.primaryText,
+                          letterSpacing: -0.6,
                         ),
                       ),
-                      child: Text(
-                        'Smart crop care • On-device ML & AI',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: AppTheme.mint,
-                          fontWeight: FontWeight.w600,
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          color: AppTheme.glassSurface.withValues(alpha: 0.45),
+                          border: Border.all(
+                            color: AppTheme.mint.withValues(alpha: 0.18),
+                          ),
+                        ),
+                        child: Text(
+                          'Smart crop care • Offline-first plant health',
+                          style: textTheme.bodySmall?.copyWith(
+                            color: AppTheme.mint,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 48),
-                    SizedBox(
-                      width: 26,
-                      height: 26,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        color: AppTheme.emerald.withValues(alpha: 0.92),
+                      const SizedBox(height: 48),
+                      SizedBox(
+                        width: 26,
+                        height: 26,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: AppTheme.emerald.withValues(alpha: 0.92),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

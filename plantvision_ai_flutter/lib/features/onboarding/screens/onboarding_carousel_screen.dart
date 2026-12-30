@@ -1,4 +1,5 @@
 // Serverpod's Flutter packages still build on package:flutter/material.dart.
+import 'package:flutter/foundation.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -202,7 +203,11 @@ class _OnboardingCarouselScreenState
                           ),
                           showShadow: false,
                           child: Text(
-                            isHindi ? slide.bodyHi : slide.bodyEn,
+                            i == 0 && kIsWeb
+                                ? (isHindi
+                                      ? 'वेब पर PlantVision AI देखें। 38 फसल स्थितियों के लिए ऑन-डिवाइस MobileNetV3Small निदान Android पर चलता है।'
+                                      : 'Explore PlantVision AI on web. On-device MobileNetV3Small diagnosis for 38 crop conditions runs natively on Android.')
+                                : (isHindi ? slide.bodyHi : slide.bodyEn),
                             textAlign: TextAlign.center,
                             style: textTheme.bodyMedium?.copyWith(
                               color: AppTheme.secondaryText,
