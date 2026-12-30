@@ -134,21 +134,21 @@ class ImageQualityReport {
   String? get warningMessage {
     final reasons = <String>[];
     if (isTooDark) {
-      reasons.add('Photo looks too darkâ€”move to brighter indirect light.');
+      reasons.add('Photo looks too dark—move to brighter indirect light.');
     }
     if (isOverexposed) {
-      reasons.add('Photo looks overexposedâ€”reduce harsh direct glare.');
+      reasons.add('Photo looks overexposed—reduce harsh direct glare.');
     }
     if (isBlurry) {
       reasons.add(
         isMotionBlurry
-            ? 'Motion blur detectedâ€”hold the camera steady and retake the leaf photo.'
-            : 'Photo appears blurry or low-detailâ€”hold steady and refocus on the leaf.',
+            ? 'Motion blur detected—hold the camera steady and retake the leaf photo.'
+            : 'Photo appears blurry or low-detail—hold steady and refocus on the leaf.',
       );
     }
     if (isCoolCast) {
       reasons.add(
-        'Strong cool/blue lighting tint detectedâ€”retake in neutral natural daylight.',
+        'Strong cool/blue lighting tint detected—retake in neutral natural daylight.',
       );
     }
     return reasons.isEmpty ? null : reasons.join(' ');
@@ -218,7 +218,7 @@ class ImagePreprocessor {
   static const double lowFoliageLeafHueThreshold = 0.20;
 
   /// Verified across 193 real leaves (Set A min=0.206, Set B min=0.156, PlantDoc min=0.078,
-  /// E:lighting min=0.119 -> 0/193 false positives). Catches skin-tone portraits (ExG=0.005â€“0.013).
+  /// E:lighting min=0.119 -> 0/193 false positives). Catches skin-tone portraits (ExG=0.005–0.013).
   static const double minimalGreenExgThreshold = 0.05;
 
   /// Phase 3A Option 1 threshold (`yellow_orange > 0.55` keeps chlorotic

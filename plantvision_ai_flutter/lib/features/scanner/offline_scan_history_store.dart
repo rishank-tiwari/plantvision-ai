@@ -108,10 +108,14 @@ class FileOfflineScanHistoryStore implements OfflineScanHistoryStore {
       records.map((r) => r.toJson()).toList(growable: false),
     );
     await tmp.writeAsString(encoded, flush: true);
-    if (file.existsSync()) {
-      await file.delete();
+    try {
+      await tmp.rename(file.path);
+    } on FileSystemException {
+      if (file.existsSync()) {
+        await file.delete();
+      }
+      await tmp.rename(file.path);
     }
-    await tmp.rename(file.path);
   }
 
   @override
