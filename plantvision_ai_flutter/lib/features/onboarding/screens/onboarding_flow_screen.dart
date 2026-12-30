@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/glass/glass.dart';
 import '../../shell/main_shell_screen.dart';
 import '../onboarding_providers.dart';
+import '../widgets/onboarding_responsive_frame.dart';
 import 'crop_selection_screen.dart';
 import 'farming_profile_screen.dart';
 import 'language_screen.dart';
@@ -68,53 +69,62 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
             children: [
               SafeArea(
                 bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
-                  child: Row(
-                    children: [
-                      if (_step > 0)
-                        IconButton(
-                          tooltip: 'Back',
-                          onPressed: _back,
-                          visualDensity: VisualDensity.compact,
-                          style: IconButton.styleFrom(
-                            backgroundColor: AppTheme.glassSurface.withValues(
-                              alpha: 0.45,
+                child: OnboardingResponsiveFrame(
+                  maxWidth: _step == 3
+                      ? OnboardingResponsiveFrame.wideMaxWidth
+                      : OnboardingResponsiveFrame.defaultMaxWidth,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 12, 0, 4),
+                    child: Row(
+                      children: [
+                        if (_step > 0)
+                          IconButton(
+                            tooltip: 'Back',
+                            onPressed: _back,
+                            visualDensity: VisualDensity.compact,
+                            style: IconButton.styleFrom(
+                              backgroundColor: AppTheme.glassSurface.withValues(
+                                alpha: 0.45,
+                              ),
+                              foregroundColor: AppTheme.primaryText,
+                              side: BorderSide(
+                                color: AppTheme.mint.withValues(alpha: 0.18),
+                              ),
                             ),
-                            foregroundColor: AppTheme.primaryText,
-                            side: BorderSide(
-                              color: AppTheme.mint.withValues(alpha: 0.18),
+                            icon: const Icon(
+                              Icons.arrow_back_rounded,
+                              size: 18,
                             ),
-                          ),
-                          icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                        )
-                      else
-                        const SizedBox(width: 40, height: 40),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: LinearProgressIndicator(
-                            value: (_step + 1) / _totalSteps,
-                            minHeight: 5,
-                            backgroundColor: AppTheme.mint.withValues(
-                              alpha: 0.14,
-                            ),
-                            valueColor: const AlwaysStoppedAnimation<Color>(
-                              AppTheme.emerald,
+                          )
+                        else
+                          const SizedBox(width: 40, height: 40),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: LinearProgressIndicator(
+                              value: (_step + 1) / _totalSteps,
+                              minHeight: 5,
+                              backgroundColor: AppTheme.mint.withValues(
+                                alpha: 0.14,
+                              ),
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                AppTheme.emerald,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Text(
-                        '${_step + 1}/$_totalSteps',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: AppTheme.mint,
-                          fontWeight: FontWeight.w700,
+                        const SizedBox(width: 12),
+                        Text(
+                          '${_step + 1}/$_totalSteps',
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: AppTheme.mint,
+                                fontWeight: FontWeight.w700,
+                              ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -8,6 +8,7 @@ import '../../../shared/widgets/glass/glass.dart';
 import '../../../shared/widgets/plantvision_logo.dart';
 import '../models/crop_info.dart';
 import '../onboarding_providers.dart';
+import '../widgets/onboarding_responsive_frame.dart';
 
 /// Language selection step (English & Hindi initially).
 class LanguageScreen extends ConsumerWidget {
@@ -22,52 +23,45 @@ class LanguageScreen extends ConsumerWidget {
     final controller = ref.read(onboardingControllerProvider.notifier);
     final isHindi = selected == AppLanguage.hi;
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 16),
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: PlantVisionLogo(size: 56),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              isHindi ? 'अपनी भाषा चुनें' : 'Choose your language',
-              style: textTheme.headlineMedium?.copyWith(
-                color: AppTheme.primaryText,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              isHindi
-                  ? 'आप इसे बाद में प्रोफ़ाइल से कभी भी बदल सकते हैं।'
-                  : 'You can change this anytime in your profile settings.',
-              style: textTheme.bodyMedium?.copyWith(
-                color: AppTheme.secondaryText,
-              ),
-            ),
-            const SizedBox(height: 28),
-            for (final lang in AppLanguage.values) ...[
-              _LanguageCard(
-                language: lang,
-                isSelected: selected == lang,
-                onTap: () => controller.setLanguage(lang),
-              ),
-              const SizedBox(height: 14),
-            ],
-            const Spacer(),
-            GlassButton(
-              label: isHindi ? 'आगे बढ़ें' : 'Continue',
-              icon: Icons.arrow_forward_rounded,
-              expand: true,
-              onPressed: onContinue,
-            ),
-          ],
+    return OnboardingStepScaffold(
+      topSpacing: 16,
+      bodyChildren: [
+        const SizedBox(height: 12),
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: PlantVisionLogo(size: 56),
         ),
+        const SizedBox(height: 24),
+        Text(
+          isHindi ? 'अपनी भाषा चुनें' : 'Choose your language',
+          style: textTheme.headlineMedium?.copyWith(
+            color: AppTheme.primaryText,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          isHindi
+              ? 'आप इसे बाद में प्रोफ़ाइल से कभी भी बदल सकते हैं।'
+              : 'You can change this anytime in your profile settings.',
+          style: textTheme.bodyMedium?.copyWith(
+            color: AppTheme.secondaryText,
+          ),
+        ),
+        const SizedBox(height: 28),
+        for (final lang in AppLanguage.values) ...[
+          _LanguageCard(
+            language: lang,
+            isSelected: selected == lang,
+            onTap: () => controller.setLanguage(lang),
+          ),
+          const SizedBox(height: 14),
+        ],
+      ],
+      footer: GlassButton(
+        label: isHindi ? 'आगे बढ़ें' : 'Continue',
+        icon: Icons.arrow_forward_rounded,
+        expand: true,
+        onPressed: onContinue,
       ),
     );
   }
@@ -89,7 +83,7 @@ class _LanguageCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return GlassCard(
       onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       borderRadius: 22,
       opacity: isSelected ? 0.68 : 0.40,
       tintColor: isSelected ? const Color(0xFFDDE3D1) : AppTheme.glassSurface,

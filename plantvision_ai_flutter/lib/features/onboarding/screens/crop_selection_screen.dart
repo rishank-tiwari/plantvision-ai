@@ -3,16 +3,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/layout/responsive.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/glass/glass.dart';
 import '../models/crop_info.dart';
 import '../onboarding_providers.dart';
+import '../widgets/onboarding_responsive_frame.dart';
 
-/// Clean, offline-first photographic "Select your crops" screen.
+/// Responsive photographic "Select your crops" screen (Onboarding Step 4 &
+/// standalone Edit Crops screen).
 ///
-/// Displays the 14 ML-supported crops (matching assets/ml/labels.txt) in a responsive 3-column grid
-/// using locally bundled real photographs with circular borders, multi-select
-/// state, and a fixed bottom Save button disabled until at least one crop is
-/// selected.
+/// - Mobile (`< 600px`): 2 touch-friendly rounded cards per row.
+/// - Tablet (`600–1023px`): 3 cards per row.
+/// - Desktop (`>= 1024px`): 4–5 cards per row inside a centered `960px` frame.
 class CropSelectionScreen extends ConsumerWidget {
   const CropSelectionScreen({
     super.key,
@@ -48,21 +51,26 @@ class CropSelectionScreen extends ConsumerWidget {
         .where((c) => selectedIds.contains(c.id))
         .length;
     final canSave = selectedSupportedCount > 0;
+    final viewportWidth = MediaQuery.sizeOf(context).width;
+    final vp = Responsive.classForWidth(viewportWidth);
+    final columns = OnboardingResponsiveFrame.cropColumnsForViewport(
+      viewportWidth,
+    );
 
-    final content = ColoredBox(
-      color: Colors.white,
-      child: SafeArea(
-        top: isStandaloneEdit,
-        bottom: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Header: Back button + "Select your crops"
-            Padding(
+    final content = SafeArea(
+      top: isStandaloneEdit,
+      bottom: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Header aligned with responsive frame
+          OnboardingResponsiveFrame(
+            maxWidth: OnboardingResponsiveFrame.wideMaxWidth,
+            child: Padding(
               padding: EdgeInsets.fromLTRB(
-                showBackButton ? 8 : 20,
-                isStandaloneEdit ? 8 : 12,
-                20,
+                0,
+                isStandaloneEdit ? 12 : 10,
+                0,
                 8,
               ),
               child: Row(
@@ -73,164 +81,142 @@ class CropSelectionScreen extends ConsumerWidget {
                       onPressed: () => _handleBack(context),
                       icon: const Icon(
                         Icons.arrow_back_rounded,
-                        color: Color(0xFF1E2922),
+                        color: AppTheme.darkForestText,
                         size: 24,
                       ),
                     ),
                     const SizedBox(width: 4),
                   ],
                   Expanded(
-                    child: Text(
-                      isHindi ? 'अपनी फसलें चुनें' : 'Select your crops',
-                      style: textTheme.headlineSmall?.copyWith(
-                        color: const Color(0xFF1A241E),
-                        fontWeight: FontWeight.w700,
-                        fontSize: 22,
-                        letterSpacing: -0.2,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isHindi ? 'अपनी फसलें चुनें' : 'Select your crops',
+                          style: textTheme.headlineMedium?.copyWith(
+                            color: AppTheme.darkForestText,
+                            fontSize: vp == ViewportClass.mobile ? 24 : 28,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          isHindi
+                              ? 'ML समर्थित फसलें (${crops.length})'
+                              : 'ML-supported crops (${crops.length})',
+                          style: textTheme.bodySmall?.copyWith(
+                            color: AppTheme.secondaryText,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
+          ),
 
-            // Scrollable section heading + 3-column circular crop grid
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  const horizontalPadding = 20.0;
-                  const crossAxisSpacing = 14.0;
-                  const mainAxisSpacing = 20.0;
-                  final cellWidth =
-                      (constraints.maxWidth -
-                          horizontalPadding * 2 -
-                          crossAxisSpacing * 2) /
-                      3;
-                  // Reserve space for circular image + gap + up to 2 lines of text
-                  final labelHeight = 42.0;
-                  final cellHeight = cellWidth + 10.0 + labelHeight;
-                  final aspectRatio = (cellWidth / cellHeight).clamp(0.65, 0.9);
-
-                  return CustomScrollView(
-                    slivers: [
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
-                          child: Text(
-                            isHindi ? 'ML समर्थित फसलें (${crops.length})' : 'ML-supported crops (${crops.length})',
-                            style: textTheme.titleMedium?.copyWith(
-                              color: const Color(0xFF2B352F),
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16,
-                            ),
-                          ),
-                        ),
-                      ),
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(
-                          horizontalPadding,
-                          0,
-                          horizontalPadding,
-                          24,
-                        ),
-                        sliver: SliverGrid(
-                          gridDelegate:
-                              SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 3,
-                                mainAxisSpacing: mainAxisSpacing,
-                                crossAxisSpacing: crossAxisSpacing,
-                                childAspectRatio: aspectRatio,
-                              ),
-                          delegate: SliverChildBuilderDelegate(
-                            (context, index) {
-                              final crop = crops[index];
-                              return _CropCircleItem(
-                                crop: crop,
-                                label: crop.displayName(lang),
-                                isSelected: selectedIds.contains(crop.id),
-                                onTap: () => controller.toggleCrop(crop.id),
-                              );
-                            },
-                            childCount: crops.length,
-                          ),
-                        ),
-                      ),
-                    ],
+          // Scrollable responsive rounded-card crop grid
+          Expanded(
+            child: OnboardingResponsiveFrame(
+              maxWidth: OnboardingResponsiveFrame.wideMaxWidth,
+              child: GridView.builder(
+                padding: const EdgeInsets.fromLTRB(0, 10, 0, 20),
+                itemCount: crops.length,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  crossAxisSpacing: vp == ViewportClass.mobile ? 12 : 16,
+                  mainAxisSpacing: vp == ViewportClass.mobile ? 12 : 16,
+                  childAspectRatio: vp == ViewportClass.mobile ? 0.92 : 0.90,
+                ),
+                itemBuilder: (context, index) {
+                  final crop = crops[index];
+                  return _CropGridCard(
+                    crop: crop,
+                    label: crop.displayName(lang),
+                    isSelected: selectedIds.contains(crop.id),
+                    onTap: () => controller.toggleCrop(crop.id),
                   );
                 },
               ),
             ),
+          ),
 
-            // Fixed bottom Save button (disabled until >= 1 crop is selected)
-            Container(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(
-                  top: BorderSide(color: Color(0xFFE6EAE7), width: 1),
+          // Fixed bottom Save bar aligned with responsive frame (never covers cards)
+          Container(
+            decoration: BoxDecoration(
+              color: AppTheme.mainCard.withValues(alpha: 0.96),
+              border: Border(
+                top: BorderSide(
+                  color: AppTheme.cardBorder.withValues(alpha: 0.9),
+                  width: 1,
                 ),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    canSave
-                        ? (isHindi
-                              ? '$selectedSupportedCount फसल चुनी गईं'
-                              : '$selectedSupportedCount selected')
-                        : (isHindi
-                              ? 'कम से कम 1 फसल चुनें'
-                              : 'Select at least 1 crop to continue'),
-                    style: textTheme.labelSmall?.copyWith(
-                      color: canSave
-                          ? AppTheme.primaryGreen
-                          : const Color(0xFF707B74),
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: ElevatedButton(
-                      onPressed: canSave ? onContinue : null,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primaryGreen,
-                        disabledBackgroundColor: const Color(0xFFDDE2DE),
-                        foregroundColor: Colors.white,
-                        disabledForegroundColor: const Color(0xFF8C9690),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        textStyle: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
+            ),
+            child: OnboardingResponsiveFrame(
+              maxWidth: OnboardingResponsiveFrame.wideMaxWidth,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      canSave
+                          ? (isHindi
+                                ? '$selectedSupportedCount फसल चुनी गईं'
+                                : '$selectedSupportedCount selected')
+                          : (isHindi
+                                ? 'कम से कम 1 फसल चुनें'
+                                : 'Select at least 1 crop to continue'),
+                      style: textTheme.labelSmall?.copyWith(
+                        color: canSave
+                            ? AppTheme.primaryGreen
+                            : AppTheme.secondaryText,
+                        fontWeight: FontWeight.w700,
                       ),
-                      child: Text(isHindi ? 'सहेजें' : 'Save'),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 52,
+                      child: ElevatedButton(
+                        onPressed: canSave ? onContinue : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.primaryGreen,
+                          disabledBackgroundColor: const Color(0xFFDDE2DE),
+                          foregroundColor: Colors.white,
+                          disabledForegroundColor: const Color(0xFF8C9690),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          textStyle: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        child: Text(isHindi ? 'सहेजें' : 'Save'),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
 
     if (isStandaloneEdit) {
       return Scaffold(
-        backgroundColor: Colors.white,
-        body: content,
+        body: BotanicalBackground(child: content),
       );
     }
     return content;
   }
 }
 
-class _CropCircleItem extends StatelessWidget {
-  const _CropCircleItem({
+class _CropGridCard extends StatelessWidget {
+  const _CropGridCard({
     required this.crop,
     required this.label,
     required this.isSelected,
@@ -244,91 +230,108 @@ class _CropCircleItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = isSelected
-        ? AppTheme.primaryGreen
-        : const Color(0xFFD5DAD6);
-    final borderWidth = isSelected ? 2.6 : 1.3;
+    final textTheme = Theme.of(context).textTheme;
 
     return Semantics(
       button: true,
       selected: isSelected,
       label: label,
-      child: InkWell(
+      child: GlassCard(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        splashColor: AppTheme.primaryGreen.withValues(alpha: 0.12),
-        highlightColor: AppTheme.primaryGreen.withValues(alpha: 0.06),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AspectRatio(
-                aspectRatio: 1,
+        padding: EdgeInsets.zero,
+        borderRadius: 18,
+        opacity: isSelected ? 0.98 : 0.92,
+        tintColor: isSelected ? const Color(0xFFECF4E4) : AppTheme.mainCard,
+        borderColor: isSelected ? AppTheme.primaryGreen : AppTheme.cardBorder,
+        borderWidth: isSelected ? 2.2 : 1.1,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(17),
+                ),
                 child: Stack(
-                  clipBehavior: Clip.none,
+                  fit: StackFit.expand,
                   children: [
-                    Positioned.fill(
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 160),
-                        curve: Curves.easeOutCubic,
-                        padding: const EdgeInsets.all(2.5),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white,
-                          border: Border.all(
-                            color: borderColor,
-                            width: borderWidth,
-                          ),
+                    CropPhotoImage(
+                      imageAsset: crop.imageAsset,
+                      fallbackIcon: crop.icon,
+                      fallbackTint: crop.tint,
+                    ),
+                    Positioned(
+                      top: 8,
+                      left: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
                         ),
-                        child: ClipOval(
-                          child: CropPhotoImage(
-                            imageAsset: crop.imageAsset,
-                            fallbackIcon: crop.icon,
-                            fallbackTint: crop.tint,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: AppTheme.highlight.withValues(alpha: 0.92),
+                        ),
+                        child: Text(
+                          'ML',
+                          style: textTheme.labelSmall?.copyWith(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.darkForestText,
                           ),
                         ),
                       ),
                     ),
-                    if (isSelected)
-                      Positioned(
-                        right: 2,
-                        bottom: 2,
-                        child: Container(
-                          width: 24,
-                          height: 24,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: AppTheme.primaryGreen,
-                            border: Border.all(color: Colors.white, width: 2),
-                          ),
-                          child: const Icon(
-                            Icons.check_rounded,
-                            color: Colors.white,
-                            size: 14,
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: isSelected
+                              ? AppTheme.primaryGreen
+                              : AppTheme.white.withValues(alpha: 0.88),
+                          border: Border.all(
+                            color: isSelected
+                                ? AppTheme.white
+                                : AppTheme.cardBorder,
+                            width: 1.8,
                           ),
                         ),
+                        child: isSelected
+                            ? const Icon(
+                                Icons.check_rounded,
+                                size: 14,
+                                color: AppTheme.white,
+                              )
+                            : null,
                       ),
+                    ),
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              child: Text(
                 label,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                style: textTheme.bodyMedium?.copyWith(
                   fontSize: 13.5,
                   height: 1.2,
                   color: isSelected
                       ? AppTheme.darkForestText
-                      : const Color(0xFF2B352F),
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                      : AppTheme.primaryText,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

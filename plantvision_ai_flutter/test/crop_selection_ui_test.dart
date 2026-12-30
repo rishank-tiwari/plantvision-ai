@@ -59,7 +59,11 @@ void main() {
 
         for (final crop in mlCrops) {
           expect(crop.isMlSupported, isTrue);
-          expect(crop.imageAsset, isNotNull, reason: '${crop.id} missing asset');
+          expect(
+            crop.imageAsset,
+            isNotNull,
+            reason: '${crop.id} missing asset',
+          );
           expect(crop.imageAsset!, endsWith('.jpg'));
           final file = File(crop.imageAsset!);
           expect(
@@ -157,7 +161,11 @@ void main() {
         // Deselecting all disables Save again
         for (final name in ['Apple', 'Maize', 'Tomato']) {
           final target = find.text(name);
-          await tester.scrollUntilVisible(target, -180, scrollable: scrollable);
+          await tester.scrollUntilVisible(
+            target,
+            name == 'Tomato' ? 180 : -180,
+            scrollable: scrollable,
+          );
           await tester.pumpAndSettle();
           await tester.tap(target);
           await tester.pumpAndSettle();

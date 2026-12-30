@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/glass/glass.dart';
 import '../models/crop_info.dart';
 import '../onboarding_providers.dart';
+import '../widgets/onboarding_responsive_frame.dart';
 
 class _SlideData {
   const _SlideData({
@@ -129,125 +130,128 @@ class _OnboardingCarouselScreenState
 
     return SafeArea(
       top: false,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: widget.onContinue,
-                  child: Text(isHindi ? 'छोड़ें' : 'Skip'),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: PageView.builder(
-              controller: _pageController,
-              itemCount: _slides.length,
-              onPageChanged: (i) => setState(() => _index = i),
-              itemBuilder: (context, i) {
-                final slide = _slides[i];
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
+      child: OnboardingResponsiveFrame(
+        maxWidth: OnboardingResponsiveFrame.defaultMaxWidth,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 6),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: widget.onContinue,
+                    child: Text(isHindi ? 'छोड़ें' : 'Skip'),
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const SizedBox(height: 16),
-                      _BotanicalSlideIllustration(slide: slide),
-                      const SizedBox(height: 30),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: slide.accentColor.withValues(alpha: 0.14),
-                          border: Border.all(
-                            color: slide.accentColor.withValues(alpha: 0.38),
+                ],
+              ),
+            ),
+            Expanded(
+              child: PageView.builder(
+                controller: _pageController,
+                itemCount: _slides.length,
+                onPageChanged: (i) => setState(() => _index = i),
+                itemBuilder: (context, i) {
+                  final slide = _slides[i];
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 12,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const SizedBox(height: 16),
+                        _BotanicalSlideIllustration(slide: slide),
+                        const SizedBox(height: 30),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: slide.accentColor.withValues(alpha: 0.14),
+                            border: Border.all(
+                              color: slide.accentColor.withValues(alpha: 0.38),
+                            ),
+                          ),
+                          child: Text(
+                            isHindi ? slide.badgeHi : slide.badgeEn,
+                            style: textTheme.labelSmall?.copyWith(
+                              color: slide.accentColor,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.8,
+                            ),
                           ),
                         ),
-                        child: Text(
-                          isHindi ? slide.badgeHi : slide.badgeEn,
-                          style: textTheme.labelSmall?.copyWith(
-                            color: slide.accentColor,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.8,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        isHindi ? slide.titleHi : slide.titleEn,
-                        textAlign: TextAlign.center,
-                        style: textTheme.headlineSmall?.copyWith(
-                          color: AppTheme.primaryText,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      GlassCard(
-                        opacity: 0.36,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 16,
-                        ),
-                        showShadow: false,
-                        child: Text(
-                          isHindi ? slide.bodyHi : slide.bodyEn,
+                        const SizedBox(height: 16),
+                        Text(
+                          isHindi ? slide.titleHi : slide.titleEn,
                           textAlign: TextAlign.center,
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: AppTheme.secondaryText,
-                            height: 1.5,
+                          style: textTheme.headlineSmall?.copyWith(
+                            color: AppTheme.primaryText,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                );
-              },
+                        const SizedBox(height: 12),
+                        GlassCard(
+                          opacity: 0.36,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 16,
+                          ),
+                          showShadow: false,
+                          child: Text(
+                            isHindi ? slide.bodyHi : slide.bodyEn,
+                            textAlign: TextAlign.center,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: AppTheme.secondaryText,
+                              height: 1.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-            child: Row(
-              children: [
-                Row(
-                  children: List.generate(
-                    _slides.length,
-                    (i) => AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      margin: const EdgeInsets.only(right: 8),
-                      height: 8,
-                      width: _index == i ? 28 : 8,
-                      decoration: BoxDecoration(
-                        color: _index == i
-                            ? AppTheme.emerald
-                            : AppTheme.mint.withValues(alpha: 0.25),
-                        borderRadius: BorderRadius.circular(8),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(0, 12, 0, 24),
+              child: Row(
+                children: [
+                  Row(
+                    children: List.generate(
+                      _slides.length,
+                      (i) => AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        margin: const EdgeInsets.only(right: 8),
+                        height: 8,
+                        width: _index == i ? 28 : 8,
+                        decoration: BoxDecoration(
+                          color: _index == i
+                              ? AppTheme.emerald
+                              : AppTheme.mint.withValues(alpha: 0.25),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const Spacer(),
-                GlassButton(
-                  onPressed: _next,
-                  icon: isLast
-                      ? Icons.check_rounded
-                      : Icons.arrow_forward_rounded,
-                  label: isLast
-                      ? (isHindi ? 'शुरू करें' : 'Get Started')
-                      : (isHindi ? 'आगे' : 'Next'),
-                ),
-              ],
+                  const Spacer(),
+                  GlassButton(
+                    onPressed: _next,
+                    icon: isLast
+                        ? Icons.check_rounded
+                        : Icons.arrow_forward_rounded,
+                    label: isLast
+                        ? (isHindi ? 'शुरू करें' : 'Get Started')
+                        : (isHindi ? 'आगे' : 'Next'),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
