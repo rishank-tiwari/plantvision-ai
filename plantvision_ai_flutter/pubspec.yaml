@@ -1,4 +1,4 @@
-name: plantvision_ai
+﻿name: plantvision_ai
 description: A new Flutter project with Serverpod.
 
 # The following line prevents the package from being accidentally published to
@@ -77,6 +77,8 @@ flutter:
   assets:
     - assets/config.json
     - assets/ml/plant_classifier.tflite
+    - assets/ml/plant_classifier_v2_ood.tflite
+    - assets/ml/class_centroids.json
     - assets/ml/labels.txt
     - assets/ml/plant_disease_knowledge.json
     - assets/images/crops/rice.jpg
