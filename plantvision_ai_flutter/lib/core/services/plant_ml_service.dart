@@ -296,13 +296,14 @@ class PlantMLService {
       );
     }
     final isOutOfDistribution = hasImageOod || hasDiffuseLowFoliage;
+    final hasFramingRisk = qualityReport?.hasFramingOrColorRisk ?? false;
 
     final PlantMlDecisionState decisionState;
     if (isOutOfDistribution) {
       decisionState = PlantMlDecisionState.unsupported;
     } else if (hasQualityIssue) {
       decisionState = PlantMlDecisionState.poorQuality;
-    } else if (isLowConf || (isHighEntropy && !isAmbiguous)) {
+    } else if (isLowConf || (isHighEntropy && !isAmbiguous) || hasFramingRisk) {
       decisionState = PlantMlDecisionState.lowConfidence;
     } else if (isAmbiguous) {
       decisionState = PlantMlDecisionState.ambiguous;
@@ -336,6 +337,8 @@ class PlantMLService {
         '(entropy ${(normalizedEntropy * 100).toStringAsFixed(0)}%). '
         'Verify that the frame shows a single leaf from a supported crop.',
       );
+    } else if (hasFramingRisk && qualityReport?.framingWarningMessage != null) {
+      notes.add(qualityReport!.framingWarningMessage!);
     } else if (isAmbiguous) {
       notes.add(
         'Top predictions are very close—retake a sharper single-leaf photo in natural light.',
@@ -357,7 +360,8 @@ class PlantMLService {
           isHighEntropy ||
           isAmbiguous ||
           isOutOfDistribution ||
-          hasQualityIssue,
+          hasQualityIssue ||
+          hasFramingRisk,
       isOutOfDistribution: isOutOfDistribution,
       oodReasons: List<String>.unmodifiable(oodReasons),
       message: notes.isEmpty ? null : notes.join(' '),
