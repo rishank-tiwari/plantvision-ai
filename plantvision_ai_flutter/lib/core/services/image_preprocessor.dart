@@ -25,6 +25,11 @@ class ImageQualityReport {
     this.isMotionBlurry = false,
     this.blueRedShift = 0.0,
     this.isCoolCast = false,
+    this.borderSaturationMean = 0.0,
+    this.yellowOrangeRatio = 0.0,
+    this.exgCenterBorderDiff = 0.0,
+    this.isMinimalGreenFoliage = false,
+    this.hasFramingOrColorRisk = false,
   });
 
   final int width;
@@ -76,24 +81,54 @@ class ImageQualityReport {
   /// True when a strong cool/blue color cast shifts leaf hues outside the training distribution.
   final bool isCoolCast;
 
+  /// Mean HSV saturation in the outer border ring (outside central 50% crop).
+  final double borderSaturationMean;
+
+  /// Fraction of saturated yellow/orange/golden pixels (`hue 15..60`, `sat >= 0.25`, `val >= 0.20`).
+  final double yellowOrangeRatio;
+
+  /// Center-minus-border mean Excess Green index (`centerExG - borderExG`).
+  final double exgCenterBorderDiff;
+
+  /// True when non-dark image has `< 5%` Excess Green pixels (catches skin/warm non-plant tones).
+  final bool isMinimalGreenFoliage;
+
+  /// Phase 3A Option 1 soft color flag (`yellow_orange > 0.55`).
+  /// (`border_sat` and `exg_cb` gates removed to avoid downgrading green bokeh / central lesions.)
+  final bool hasFramingOrColorRisk;
+
   bool get hasQualityWarning =>
       isTooDark || isOverexposed || isBlurry || isCoolCast;
 
   bool get hasOodImageSignal =>
-      isLikelyUiOrBlank || isLowFoliage || isSyntheticNoise;
+      isLikelyUiOrBlank ||
+      isLowFoliage ||
+      isMinimalGreenFoliage ||
+      isSyntheticNoise;
 
   List<String> get oodReasons {
     final reasons = <String>[];
     if (isLikelyUiOrBlank) {
       reasons.add('Image resembles a screenshot, blank surface, or flat UI background.');
     }
-    if (isLowFoliage) {
+    if (isLowFoliage || isMinimalGreenFoliage) {
       reasons.add('Too little green/yellow-brown leaf foliage detected in the frame.');
     }
     if (isSyntheticNoise) {
       reasons.add('Extreme high-frequency pixel noise detected (corrupted or non-natural image).');
     }
     return reasons;
+  }
+
+  /// Soft framing/color guidance when Phase 3A R4 heuristic fires (never hard-rejects).
+  String? get framingWarningMessage {
+    if (!hasFramingOrColorRisk) return null;
+    final parts = <String>[];
+    if (yellowOrangeRatio > ImagePreprocessor.yellowOrangeRiskThreshold) {
+      parts.add('strong yellow/orange tones (possible produce, grain, or dry field)');
+    }
+    return 'Framing/domain caution (${parts.join('; ')}). '
+        'Center a single supported leaf against a plain neutral background and verify manually.';
   }
 
   String? get warningMessage {
@@ -181,6 +216,16 @@ class ImagePreprocessor {
   static const double uiFlatPixelThreshold = 0.58;
   static const double lowFoliageExgThreshold = 0.08;
   static const double lowFoliageLeafHueThreshold = 0.20;
+
+  /// Verified across 193 real leaves (Set A min=0.206, Set B min=0.156, PlantDoc min=0.078,
+  /// E:lighting min=0.119 -> 0/193 false positives). Catches skin-tone portraits (ExG=0.005–0.013).
+  static const double minimalGreenExgThreshold = 0.05;
+
+  /// Phase 3A Option 1 threshold (`yellow_orange > 0.55` keeps chlorotic
+  /// PotatoEarlyBlight4.JPG clean; `border_sat` and `exg_cb` removed to protect
+  /// outdoor garden bokeh and central-necrosis leaves like PD-33 and PD-20).
+  static const double yellowOrangeRiskThreshold = 0.55;
+
   static const double syntheticNoiseLapThreshold = 6500.0;
   static const double syntheticNoiseMinD2Threshold = 2000.0;
 
@@ -324,7 +369,17 @@ class ImagePreprocessor {
     var sumB = 0.0;
     var exgPosCount = 0;
     var leafHueCount = 0;
+    var yellowOrangeCount = 0;
     var whiteFlatCount = 0;
+    var centerExgSum = 0.0;
+    var centerCount = 0;
+    var borderExgSum = 0.0;
+    var borderSatSum = 0.0;
+    var borderCount = 0;
+    final cMinX = w ~/ 4;
+    final cMaxX = (w * 3) ~/ 4;
+    final cMinY = h ~/ 4;
+    final cMaxY = (h * 3) ~/ 4;
 
     for (var y = 0; y < h; y++) {
       for (var x = 0; x < w; x++) {
@@ -338,24 +393,36 @@ class ImagePreprocessor {
         sumR += r;
         sumB += b;
 
-        if (((2.0 * g - r - b) / 255.0) > 0.04) exgPosCount++;
+        final exgVal = (2.0 * g - r - b) / 255.0;
+        if (exgVal > 0.04) exgPosCount++;
         final cmax = math.max(r, math.max(g, b));
         final cmin = math.min(r, math.min(g, b));
         final delta = cmax - cmin;
         final sat = cmax > 1e-6 ? delta / cmax : 0.0;
         final val = cmax / 255.0;
+        final inCenter = x >= cMinX && x < cMaxX && y >= cMinY && y < cMaxY;
+        if (inCenter) {
+          centerExgSum += exgVal;
+          centerCount++;
+        } else {
+          borderExgSum += exgVal;
+          borderSatSum += sat;
+          borderCount++;
+        }
         if (sat < 0.08 && val > 0.85) whiteFlatCount++;
-        if (sat >= 0.18 && val >= 0.12 && delta > 1e-6) {
+        if (delta > 1e-6 && val >= 0.12) {
           double hue;
           if (cmax == r) {
             hue = (60.0 * ((g - b) / delta)) % 360.0;
-            if (hue < 0) hue += 360.0;
           } else if (cmax == g) {
             hue = 60.0 * ((b - r) / delta) + 120.0;
           } else {
             hue = 60.0 * ((r - g) / delta) + 240.0;
           }
-          if (hue >= 22.0 && hue <= 165.0) leafHueCount++;
+          if (sat >= 0.18 && hue >= 22.0 && hue <= 165.0) leafHueCount++;
+          if (sat >= 0.25 && val >= 0.20 && hue >= 15.0 && hue < 60.0) {
+            yellowOrangeCount++;
+          }
         }
       }
     }
@@ -421,7 +488,14 @@ class ImagePreprocessor {
     final isCoolCast = blueRedShift > coolCastBlueRedThreshold;
     final exgRatio = exgPosCount / totalPixels;
     final leafRatio = leafHueCount / totalPixels;
+    final yellowOrangeRatio = yellowOrangeCount / totalPixels;
+    final borderSatMean = borderCount > 0 ? borderSatSum / borderCount : 0.0;
+    final exgCbDiff =
+        (centerCount > 0 ? centerExgSum / centerCount : 0.0) -
+        (borderCount > 0 ? borderExgSum / borderCount : 0.0);
     final whiteFlatRatio = whiteFlatCount / totalPixels;
+    final isMinimalGreen = !isDark && exgRatio < minimalGreenExgThreshold;
+    final hasFramingRisk = yellowOrangeRatio > yellowOrangeRiskThreshold;
 
     return ImageQualityReport(
       width: originalWidth,
@@ -450,6 +524,11 @@ class ImagePreprocessor {
       isMotionBlurry: isMotionBlurry,
       blueRedShift: blueRedShift,
       isCoolCast: isCoolCast,
+      borderSaturationMean: borderSatMean,
+      yellowOrangeRatio: yellowOrangeRatio,
+      exgCenterBorderDiff: exgCbDiff,
+      isMinimalGreenFoliage: isMinimalGreen,
+      hasFramingOrColorRisk: hasFramingRisk,
     );
   }
 

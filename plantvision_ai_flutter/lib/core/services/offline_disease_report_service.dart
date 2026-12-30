@@ -500,9 +500,13 @@ class OfflineDiseaseReportService {
         top1.confidence >= PlantMLService.confidenceThreshold &&
         margin < PlantMLService.minTopMargin &&
         entropy <= 0.35;
+    final isMlFlaggedLowConf =
+        mlResult.decisionState == PlantMlDecisionState.lowConfidence ||
+        mlResult.decisionState == PlantMlDecisionState.poorQuality;
     final isLowConf =
         top1.confidence < PlantMLService.confidenceThreshold ||
         hasQualityWarning ||
+        isMlFlaggedLowConf ||
         (isHighEntropy && !isBimodalAmbiguous);
     final isAmbiguous = !isLowConf && isBimodalAmbiguous;
 
@@ -531,6 +535,12 @@ class OfflineDiseaseReportService {
         'This photo may be blurry, off-domain, or from an unsupported crop. '
         'Please retake a sharp single-leaf photo in neutral daylight.',
       );
+    } else if (isMlFlaggedLowConf &&
+        !hasQualityWarning &&
+        top1.confidence >= PlantMLService.confidenceThreshold &&
+        mlResult.message != null &&
+        mlResult.message!.trim().isNotEmpty) {
+      notes.add(mlResult.message!.trim());
     } else if (isLowConf) {
       notes.add(
         'Low confidence (${(top1.confidence * 100).toStringAsFixed(1)}%). '
