@@ -10,6 +10,7 @@ enum OfflineReportState {
   confident,
   lowConfidence,
   ambiguous,
+  unsupported,
   unavailable,
 }
 
@@ -150,9 +151,12 @@ class OfflineDiseaseReport {
       reportState == OfflineReportState.confident &&
       diseaseStatus.toLowerCase() == 'healthy';
 
+  bool get isUnsupported => reportState == OfflineReportState.unsupported;
+
   bool get isUncertain =>
       reportState == OfflineReportState.lowConfidence ||
-      reportState == OfflineReportState.ambiguous;
+      reportState == OfflineReportState.ambiguous ||
+      reportState == OfflineReportState.unsupported;
 
   Map<String, dynamic> toJson() => {
     'reportState': reportState.name,
@@ -396,6 +400,54 @@ class OfflineDiseaseReportService {
       );
     }
 
+    if (mlResult.isOutOfDistribution) {
+      final reasonsText = mlResult.oodReasons.isNotEmpty
+          ? mlResult.oodReasons.join(' ')
+          : 'Image or prediction distribution does not match a supported single-leaf photograph.';
+      final noteParts = <String>[
+        if (qualityWarning != null && qualityWarning.trim().isNotEmpty)
+          qualityWarning.trim(),
+        'Unsupported or non-leaf image detected. $reasonsText '
+        'No disease diagnosis was issued.',
+      ];
+      return OfflineDiseaseReport(
+        reportState: OfflineReportState.unsupported,
+        classIndex: null,
+        className: null,
+        cropName: 'Unsupported / Non-Leaf Image',
+        diseaseName: 'No Confirmed Diagnosis',
+        diseaseStatus: 'unsupported',
+        predictionConfidence: mlResult.topConfidence,
+        topPredictions: mlResult.topPredictions,
+        diseaseOverview:
+            'This image does not appear to be a clear single leaf from one of the 38 supported PlantVillage crop classes. '
+            'To prevent misleading advice, PlantVision AI will not treat the raw model match below as a diagnosis.',
+        symptoms: const [],
+        possibleCauses: const [],
+        pathogenInformation: 'Not applicable — input rejected by reliability gate.',
+        favorableConditions: 'Not applicable.',
+        spreadInformation: 'Not applicable.',
+        immediateManagement: const [
+          'Place a single leaf from a supported crop against a plain background in bright natural daylight and retake the photo.',
+          'Avoid screenshots, whole fruit/produce close-ups, distant field views, or crops outside the supported 38-class list.',
+        ],
+        managementRecommendations: const [],
+        prevention: const [],
+        longTermManagement: const [],
+        monitoringGuidance:
+            'Retake with a single supported leaf filling most of the frame before reviewing disease guidance.',
+        expertAdvice:
+            'For unsupported crops (such as wheat, rice, cotton, mango, banana, brinjal, or okra), consult your local Krishi Vigyan Kendra (KVK) or agricultural officer.',
+        sourceReferences: const [],
+        diagnosisLimitations: standardLimitations,
+        uncertaintyNote: noteParts.join(' '),
+        modelName: mlResult.modelName,
+        modelVersion: mlResult.modelVersion,
+        knowledgeBaseVersion: _knowledgeBaseVersion,
+        generatedAt: now,
+      );
+    }
+
     final top1 = mlResult.topPredictions.first;
     final entry = _byClassName[top1.label];
     if (entry == null) {
@@ -435,9 +487,24 @@ class OfflineDiseaseReportService {
         ? mlResult.topPredictions[1].confidence
         : 0.0;
     final margin = top1.confidence - top2Conf;
-    final isLowConf = top1.confidence < PlantMLService.confidenceThreshold;
-    final isAmbiguous =
-        !isLowConf && margin < PlantMLService.minTopMargin;
+    final entropy = mlResult.normalizedEntropy ??
+        PlantMLService.computeNormalizedEntropy(
+          mlResult.topPredictions.map((p) => p.confidence).toList(),
+        );
+    final isHighEntropy =
+        mlResult.normalizedEntropy != null &&
+        entropy > PlantMLService.maxEntropyForConfident;
+    final hasQualityWarning =
+        qualityWarning != null && qualityWarning.trim().isNotEmpty;
+    final isBimodalAmbiguous =
+        top1.confidence >= PlantMLService.confidenceThreshold &&
+        margin < PlantMLService.minTopMargin &&
+        entropy <= 0.35;
+    final isLowConf =
+        top1.confidence < PlantMLService.confidenceThreshold ||
+        hasQualityWarning ||
+        (isHighEntropy && !isBimodalAmbiguous);
+    final isAmbiguous = !isLowConf && isBimodalAmbiguous;
 
     final reportState = isLowConf
         ? OfflineReportState.lowConfidence
@@ -449,7 +516,22 @@ class OfflineDiseaseReportService {
     if (qualityWarning != null && qualityWarning.trim().isNotEmpty) {
       notes.add(qualityWarning.trim());
     }
-    if (isLowConf) {
+    if (hasQualityWarning &&
+        !isHighEntropy &&
+        top1.confidence >= PlantMLService.confidenceThreshold) {
+      notes.add(
+        'Result downgraded from confident because image quality may distort the prediction. '
+        'Please retake a sharp, well-lit single-leaf photo before relying on these notes.',
+      );
+    } else if (isHighEntropy &&
+        top1.confidence >= PlantMLService.confidenceThreshold) {
+      notes.add(
+        'Uncertain prediction spread across multiple classes '
+        '(entropy ${(entropy * 100).toStringAsFixed(0)}%). '
+        'This photo may be blurry, off-domain, or from an unsupported crop. '
+        'Please retake a sharp single-leaf photo in neutral daylight.',
+      );
+    } else if (isLowConf) {
       notes.add(
         'Low confidence (${(top1.confidence * 100).toStringAsFixed(1)}%). '
         'This photo may be unclear, poorly lit, a non-leaf object, or a crop/disease outside the 38 tracked classes. '

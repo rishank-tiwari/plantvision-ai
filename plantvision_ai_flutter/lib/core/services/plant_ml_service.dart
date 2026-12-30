@@ -6,6 +6,20 @@ import 'package:plantvision_ai_client/plantvision_ai_client.dart';
 import 'image_preprocessor.dart';
 import 'ml_runtime.dart';
 
+/// Granular client-side reliability state for on-device ML output.
+///
+/// Maps cleanly onto the generated Serverpod [MlStatus] enum without editing
+/// generated protocol files (`supported -> ok`, `unavailable -> unavailable`,
+/// all cautious states `-> lowConfidence`).
+enum PlantMlDecisionState {
+  supported,
+  ambiguous,
+  lowConfidence,
+  poorQuality,
+  unsupported,
+  unavailable,
+}
+
 /// Structured real output from the bundled on-device 38-class PlantVillage model.
 ///
 /// Never fabricates labels or probabilities.
@@ -15,21 +29,36 @@ class PlantMlResult {
     required this.modelName,
     required this.modelVersion,
     required this.topPredictions,
+    this.decisionState = PlantMlDecisionState.unavailable,
     this.topLabel,
     this.topConfidence,
+    this.topMargin,
+    this.normalizedEntropy,
     this.isUnknownOrAmbiguous = false,
+    this.isOutOfDistribution = false,
+    this.oodReasons = const [],
     this.message,
   });
 
   final MlStatus status;
+  final PlantMlDecisionState decisionState;
   final String modelName;
   final String modelVersion;
   final List<MlPredictionDto> topPredictions;
   final String? topLabel;
   final double? topConfidence;
+  final double? topMargin;
+  final double? normalizedEntropy;
 
-  /// True when probability is low or top-1/top-2 margin is too narrow to trust.
+  /// True when probability is low, entropy is high, or top-1/top-2 margin is too narrow to trust.
   final bool isUnknownOrAmbiguous;
+
+  /// True when multi-signal checks indicate a non-plant, UI, noise, or unsupported input.
+  final bool isOutOfDistribution;
+
+  /// Evidence-based reasons explaining why OOD rejection fired.
+  final List<String> oodReasons;
+
   final String? message;
 
   factory PlantMlResult.unavailable({
@@ -39,6 +68,7 @@ class PlantMlResult {
   }) {
     return PlantMlResult(
       status: MlStatus.unavailable,
+      decisionState: PlantMlDecisionState.unavailable,
       modelName: modelName,
       modelVersion: modelVersion,
       topPredictions: const [],
@@ -74,6 +104,12 @@ class PlantMLService {
 
   /// When (top1 - top2) is smaller than this gap, flag as ambiguous/unknown.
   static const double minTopMargin = 0.12;
+
+  /// Evidence-based normalized Shannon entropy ceiling (`H(p) / ln(K)`).
+  /// Calibrated on 147 PlantVillage leaves (Set A max=0.152, Set B max=0.116,
+  /// rotated stress=0.205; non-plant screenshots start at 0.340).
+  static const double maxEntropyForConfident = 0.27;
+  static const double highEntropyOodThreshold = 0.50;
 
   final MlModelRuntime _runtime;
   final AssetBundle _bundle;
@@ -146,6 +182,7 @@ class PlantMLService {
         rawScores: rawScores,
         labels: _labels,
         qualityWarning: preprocessed.quality.warningMessage,
+        qualityReport: preprocessed.quality,
       );
     } catch (e) {
       return PlantMlResult.unavailable(
@@ -163,11 +200,28 @@ class PlantMLService {
         .toList(growable: false);
   }
 
-  /// Pure-Dart top-3 ranker and confidence/ambiguity evaluator (100% testable).
+  /// Computes normalized Shannon entropy in `[0.0, 1.0]` for a probability vector.
+  static double computeNormalizedEntropy(List<double> probabilities) {
+    if (probabilities.length <= 1) return 0.0;
+    var sum = 0.0;
+    for (final p in probabilities) {
+      if (p > 0.0) sum += p;
+    }
+    if (sum <= 0.0) return 1.0;
+    var h = 0.0;
+    for (final raw in probabilities) {
+      final p = raw / sum;
+      if (p > 1e-12) h -= p * math.log(p);
+    }
+    return (h / math.log(probabilities.length)).clamp(0.0, 1.0);
+  }
+
+  /// Pure-Dart top-3 ranker and multi-signal confidence/OOD evaluator (100% testable).
   static PlantMlResult buildResultFromScores({
     required List<double> rawScores,
     required List<String> labels,
     String? qualityWarning,
+    ImageQualityReport? qualityReport,
     String modelName = defaultModelName,
     String modelVersion = defaultModelVersion,
   }) {
@@ -216,23 +270,71 @@ class PlantMLService {
     final top1 = top3.first;
     final top2Conf = top3.length > 1 ? top3[1].confidence : 0.0;
     final margin = top1.confidence - top2Conf;
+    final normalizedEntropy = computeNormalizedEntropy(probabilities);
 
     final isLowConf = top1.confidence < confidenceThreshold;
-    final isAmbiguous = margin < minTopMargin;
-    final hasQualityIssue = qualityWarning != null && qualityWarning.isNotEmpty;
+    final isHighEntropy = normalizedEntropy > maxEntropyForConfident;
+    final isVeryHighEntropy = normalizedEntropy >= highEntropyOodThreshold;
+    final isAmbiguous = !isLowConf && margin < minTopMargin;
+    final hasQualityIssue =
+        (qualityReport?.hasQualityWarning ?? false) ||
+        (qualityWarning != null && qualityWarning.isNotEmpty);
 
-    final status = (isLowConf || isAmbiguous)
-        ? MlStatus.lowConfidence
-        : MlStatus.ok;
+    final oodReasons = <String>[
+      if (qualityReport != null) ...qualityReport.oodReasons,
+    ];
+    final hasImageOod = qualityReport?.hasOodImageSignal ?? false;
+    final hasDiffuseLowFoliage =
+        (isVeryHighEntropy || isLowConf) &&
+        qualityReport != null &&
+        !qualityReport.isTooDark &&
+        qualityReport.exgPositiveRatio < 0.12 &&
+        qualityReport.leafHueRatio < 0.15;
+    if (hasDiffuseLowFoliage && oodReasons.isEmpty) {
+      oodReasons.add(
+        'Diffused prediction across unrelated classes combined with minimal leaf foliage.',
+      );
+    }
+    final isOutOfDistribution = hasImageOod || hasDiffuseLowFoliage;
+
+    final PlantMlDecisionState decisionState;
+    if (isOutOfDistribution) {
+      decisionState = PlantMlDecisionState.unsupported;
+    } else if (hasQualityIssue) {
+      decisionState = PlantMlDecisionState.poorQuality;
+    } else if (isLowConf || (isHighEntropy && !isAmbiguous)) {
+      decisionState = PlantMlDecisionState.lowConfidence;
+    } else if (isAmbiguous) {
+      decisionState = PlantMlDecisionState.ambiguous;
+    } else {
+      decisionState = PlantMlDecisionState.supported;
+    }
+
+    final status = decisionState == PlantMlDecisionState.supported
+        ? MlStatus.ok
+        : MlStatus.lowConfidence;
 
     final notes = <String>[];
-    if (hasQualityIssue) {
+    if (qualityWarning != null && qualityWarning.isNotEmpty) {
       notes.add(qualityWarning);
+    } else if (qualityReport?.warningMessage != null) {
+      notes.add(qualityReport!.warningMessage!);
     }
-    if (isLowConf) {
+    if (isOutOfDistribution) {
+      notes.add(
+        'Unsupported or non-leaf image detected: ${oodReasons.join(' ')} '
+        'Do not treat the top match as a confirmed plant diagnosis.',
+      );
+    } else if (isLowConf) {
       notes.add(
         'Low confidence (${(top1.confidence * 100).toStringAsFixed(1)}%). '
         'This image may be outside the 38 PlantVillage crop/leaf classes or unclear.',
+      );
+    } else if (isHighEntropy) {
+      notes.add(
+        'Uncertain prediction spread across multiple classes '
+        '(entropy ${(normalizedEntropy * 100).toStringAsFixed(0)}%). '
+        'Verify that the frame shows a single leaf from a supported crop.',
       );
     } else if (isAmbiguous) {
       notes.add(
@@ -242,12 +344,22 @@ class PlantMLService {
 
     return PlantMlResult(
       status: status,
+      decisionState: decisionState,
       modelName: modelName,
       modelVersion: modelVersion,
       topPredictions: top3,
       topLabel: top1.label,
       topConfidence: top1.confidence,
-      isUnknownOrAmbiguous: isLowConf || isAmbiguous,
+      topMargin: margin,
+      normalizedEntropy: normalizedEntropy,
+      isUnknownOrAmbiguous:
+          isLowConf ||
+          isHighEntropy ||
+          isAmbiguous ||
+          isOutOfDistribution ||
+          hasQualityIssue,
+      isOutOfDistribution: isOutOfDistribution,
+      oodReasons: List<String>.unmodifiable(oodReasons),
       message: notes.isEmpty ? null : notes.join(' '),
     );
   }

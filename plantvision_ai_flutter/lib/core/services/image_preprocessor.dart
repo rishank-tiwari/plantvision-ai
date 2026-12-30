@@ -13,6 +13,18 @@ class ImageQualityReport {
     required this.isTooDark,
     required this.isOverexposed,
     required this.isBlurry,
+    this.exgPositiveRatio = 1.0,
+    this.leafHueRatio = 1.0,
+    this.whiteFlatRatio = 0.0,
+    this.flatPixelRatio = 0.0,
+    this.isLikelyUiOrBlank = false,
+    this.isLowFoliage = false,
+    this.isSyntheticNoise = false,
+    this.minAxisD2Variance = 999.0,
+    this.directionalD2Ratio = 1.0,
+    this.isMotionBlurry = false,
+    this.blueRedShift = 0.0,
+    this.isCoolCast = false,
   });
 
   final int width;
@@ -28,7 +40,61 @@ class ImageQualityReport {
   final bool isOverexposed;
   final bool isBlurry;
 
-  bool get hasQualityWarning => isTooDark || isOverexposed || isBlurry;
+  /// Fraction of pixels with Excess Green `(2G - R - B)/255 > 0.04`.
+  final double exgPositiveRatio;
+
+  /// Fraction of pixels inside foliage hues (`22..165 deg`, `sat >= 0.18`, `val >= 0.12`).
+  final double leafHueRatio;
+
+  /// Fraction of near-neutral bright pixels (`sat < 0.08 && val > 0.85`).
+  final double whiteFlatRatio;
+
+  /// Mean fraction of horizontally/vertically flat neighbor pairs (`|dLuma| < 1`).
+  final double flatPixelRatio;
+
+  /// True when bright flat pixels + flat neighbor density indicate a UI screenshot or blank wall.
+  final bool isLikelyUiOrBlank;
+
+  /// True when foliage hues and Excess Green are both too low to look like a leaf photo.
+  final bool isLowFoliage;
+
+  /// True when Laplacian & second-derivative variance indicate synthetic/random noise.
+  final bool isSyntheticNoise;
+
+  /// Minimum variance of the horizontal (`d2x`) and vertical (`d2y`) 2nd derivatives.
+  final double minAxisD2Variance;
+
+  /// Ratio `min(var(d2x), var(d2y)) / max(var(d2x), var(d2y))`; drops sharply under motion blur.
+  final double directionalD2Ratio;
+
+  /// True when directional edge energy collapses along one axis (motion blur).
+  final bool isMotionBlurry;
+
+  /// Mean `(B - R) / 255` color-balance shift (positive = cool/blue tint).
+  final double blueRedShift;
+
+  /// True when a strong cool/blue color cast shifts leaf hues outside the training distribution.
+  final bool isCoolCast;
+
+  bool get hasQualityWarning =>
+      isTooDark || isOverexposed || isBlurry || isCoolCast;
+
+  bool get hasOodImageSignal =>
+      isLikelyUiOrBlank || isLowFoliage || isSyntheticNoise;
+
+  List<String> get oodReasons {
+    final reasons = <String>[];
+    if (isLikelyUiOrBlank) {
+      reasons.add('Image resembles a screenshot, blank surface, or flat UI background.');
+    }
+    if (isLowFoliage) {
+      reasons.add('Too little green/yellow-brown leaf foliage detected in the frame.');
+    }
+    if (isSyntheticNoise) {
+      reasons.add('Extreme high-frequency pixel noise detected (corrupted or non-natural image).');
+    }
+    return reasons;
+  }
 
   String? get warningMessage {
     final reasons = <String>[];
@@ -40,7 +106,14 @@ class ImageQualityReport {
     }
     if (isBlurry) {
       reasons.add(
-        'Photo appears blurry or low-detail—hold steady and refocus on the leaf.',
+        isMotionBlurry
+            ? 'Motion blur detected—hold the camera steady and retake the leaf photo.'
+            : 'Photo appears blurry or low-detail—hold steady and refocus on the leaf.',
+      );
+    }
+    if (isCoolCast) {
+      reasons.add(
+        'Strong cool/blue lighting tint detected—retake in neutral natural daylight.',
       );
     }
     return reasons.isEmpty ? null : reasons.join(' ');
@@ -59,9 +132,9 @@ class PreprocessedPlantImage {
 
   /// Flat float32 RGB tensor laid out as `[1, 224, 224, 3]` (NHWC).
   ///
-  /// Values stay in `[0.0, 255.0]` because the bundled `MobileNetV3Small`
-  /// (`mobilenet_int8.tflite`) contains internal `MUL (1/127.5)` + `ADD (-1.0)`
-  /// preprocessing operators as `op[0]` and `op[1]`.
+  /// Values stay in `[0.0, 255.0]` because the bundled custom-trained
+  /// `mobilenetv3_small_100` FP16 model (`plant_classifier.tflite`) embeds
+  /// ImageNet normalization `((x / 255.0) - mean) / std` inside the graph.
   final Float32List modelInput;
 
   /// Compressed JPEG bytes (max 1024px long side) safe for Serverpod File Storage.
@@ -94,6 +167,23 @@ class ImagePreprocessor {
   static const double overexposedThreshold = 238.0;
   static const double blurVarianceThreshold = 45.0;
 
+  /// Directional motion-blur & color-cast thresholds (evidence from 147 PlantVillage
+  /// leaves: Set A min d2=12.27 & min ratio=0.246, Set B min ratio=0.413, max B-R=0.157;
+  /// motion blur k=15 has lap=84.6, min d2=3.6, ratio=0.048; cool cast has B-R=+0.181).
+  static const double motionBlurMinD2Threshold = 12.0;
+  static const double motionBlurRatioThreshold = 0.18;
+  static const double coolCastBlueRedThreshold = 0.16;
+
+  /// Evidence-based OOD image-distribution thresholds (147 PlantVillage leaves:
+  /// Set A min ExG=0.206, Set B min ExG=0.156, max Lap=4738; UI screenshots:
+  /// whiteFlat>=0.655 & flatPixel>=0.613; random noise: Lap=10106).
+  static const double uiWhiteFlatThreshold = 0.62;
+  static const double uiFlatPixelThreshold = 0.58;
+  static const double lowFoliageExgThreshold = 0.08;
+  static const double lowFoliageLeafHueThreshold = 0.20;
+  static const double syntheticNoiseLapThreshold = 6500.0;
+  static const double syntheticNoiseMinD2Threshold = 2000.0;
+
   /// Decodes, validates, checks image quality, builds the `[1, 224, 224, 3]`
   /// float32 RGB `[0..255]` tensor, and encodes a resized JPEG for upload.
   static PreprocessedPlantImage prepare(Uint8List rawBytes) {
@@ -121,9 +211,11 @@ class ImagePreprocessor {
       );
     }
 
-    final squareCrop = centerCropSquare(oriented);
+    // Match training/validation preprocessing (`plantvision_ml/src/dataset/dataset.py`):
+    // apply EXIF orientation, then direct bilinear Resize(224, 224) without center cropping
+    // so off-center lesions on 4:3 / 16:9 / portrait photos are never discarded.
     final modelImage = img.copyResize(
-      squareCrop,
+      oriented,
       width: modelInputSize,
       height: modelInputSize,
       interpolation: img.Interpolation.linear,
@@ -161,7 +253,9 @@ class ImagePreprocessor {
     );
   }
 
-  /// Crops the largest centered square without stretching leaf proportions.
+  /// Kept for backward compatibility; [prepare] now uses direct bilinear
+  /// `Resize(224, 224)` to match `plantvision_ml/src/dataset/dataset.py`.
+  @Deprecated('Use direct resize via prepare() for training/inference parity.')
   static img.Image centerCropSquare(img.Image source) {
     final size = math.min(source.width, source.height);
     final offsetX = (source.width - size) ~/ 2;
@@ -177,8 +271,8 @@ class ImagePreprocessor {
 
   /// Converts a 224x224 image to NHWC `Float32List` with raw RGB `[0.0, 255.0]`.
   ///
-  /// Do NOT divide by 255 or 127.5 here: verified inside `mobilenet_int8.tflite`
-  /// that `op[0]` multiplies by `1/127.5` and `op[1]` adds `-1.0`.
+  /// Do NOT divide by 255 or apply ImageNet normalization here: the bundled FP16
+  /// `plant_classifier.tflite` already embeds `((x / 255.0) - mean) / std`.
   static Float32List buildModelTensor(img.Image image224) {
     final buffer = Float32List(modelInputSize * modelInputSize * 3);
     var idx = 0;
@@ -223,48 +317,139 @@ class ImagePreprocessor {
   ) {
     final w = image224.width;
     final h = image224.height;
-    final luma = Float32List(w * h);
+    final totalPixels = w * h;
+    final luma = Float32List(totalPixels);
     var sumLuma = 0.0;
+    var sumR = 0.0;
+    var sumB = 0.0;
+    var exgPosCount = 0;
+    var leafHueCount = 0;
+    var whiteFlatCount = 0;
 
     for (var y = 0; y < h; y++) {
       for (var x = 0; x < w; x++) {
         final p = image224.getPixel(x, y);
-        final yVal = 0.299 * p.r + 0.587 * p.g + 0.114 * p.b;
+        final r = p.r.toDouble();
+        final g = p.g.toDouble();
+        final b = p.b.toDouble();
+        final yVal = 0.299 * r + 0.587 * g + 0.114 * b;
         luma[y * w + x] = yVal;
         sumLuma += yVal;
+        sumR += r;
+        sumB += b;
+
+        if (((2.0 * g - r - b) / 255.0) > 0.04) exgPosCount++;
+        final cmax = math.max(r, math.max(g, b));
+        final cmin = math.min(r, math.min(g, b));
+        final delta = cmax - cmin;
+        final sat = cmax > 1e-6 ? delta / cmax : 0.0;
+        final val = cmax / 255.0;
+        if (sat < 0.08 && val > 0.85) whiteFlatCount++;
+        if (sat >= 0.18 && val >= 0.12 && delta > 1e-6) {
+          double hue;
+          if (cmax == r) {
+            hue = (60.0 * ((g - b) / delta)) % 360.0;
+            if (hue < 0) hue += 360.0;
+          } else if (cmax == g) {
+            hue = 60.0 * ((b - r) / delta) + 120.0;
+          } else {
+            hue = 60.0 * ((r - g) / delta) + 240.0;
+          }
+          if (hue >= 22.0 && hue <= 165.0) leafHueCount++;
+        }
       }
     }
-    final meanLuma = sumLuma / (w * h);
+    final meanLuma = sumLuma / totalPixels;
 
-    // 3x3 discrete Laplacian variance on interior pixels.
+    var flatH = 0;
+    var flatV = 0;
+    for (var y = 0; y < h; y++) {
+      final row = y * w;
+      for (var x = 0; x < w - 1; x++) {
+        if ((luma[row + x + 1] - luma[row + x]).abs() < 1.0) flatH++;
+      }
+    }
+    for (var y = 0; y < h - 1; y++) {
+      final row = y * w;
+      for (var x = 0; x < w; x++) {
+        if ((luma[row + w + x] - luma[row + x]).abs() < 1.0) flatV++;
+      }
+    }
+    final flatRatio =
+        0.5 * ((flatH / (h * (w - 1))) + (flatV / ((h - 1) * w)));
+
     var count = 0;
     var sum = 0.0;
     var sumSq = 0.0;
+    var sumD2x = 0.0;
+    var sumSqD2x = 0.0;
+    var sumD2y = 0.0;
+    var sumSqD2y = 0.0;
     for (var y = 1; y < h - 1; y++) {
       for (var x = 1; x < w - 1; x++) {
-        final center = luma[y * w + x];
-        final lap =
-            luma[(y - 1) * w + x] +
-            luma[(y + 1) * w + x] +
-            luma[y * w + (x - 1)] +
-            luma[y * w + (x + 1)] -
-            4.0 * center;
+        final c = luma[y * w + x];
+        final d2x = luma[y * w + (x - 1)] - 2.0 * c + luma[y * w + (x + 1)];
+        final d2y = luma[(y - 1) * w + x] - 2.0 * c + luma[(y + 1) * w + x];
+        final lap = d2x + d2y;
         sum += lap;
         sumSq += lap * lap;
+        sumD2x += d2x;
+        sumSqD2x += d2x * d2x;
+        sumD2y += d2y;
+        sumSqD2y += d2y * d2y;
         count++;
       }
     }
     final meanLap = count > 0 ? sum / count : 0.0;
     final variance = count > 0 ? (sumSq / count) - (meanLap * meanLap) : 0.0;
+    final meanD2x = count > 0 ? sumD2x / count : 0.0;
+    final varD2x = count > 0 ? (sumSqD2x / count) - (meanD2x * meanD2x) : 0.0;
+    final meanD2y = count > 0 ? sumD2y / count : 0.0;
+    final varD2y = count > 0 ? (sumSqD2y / count) - (meanD2y * meanD2y) : 0.0;
+    final minD2 = math.min(varD2x, varD2y);
+    final maxD2 = math.max(varD2x, varD2y);
+    final d2Ratio = maxD2 > 1e-6 ? minD2 / maxD2 : 0.0;
+    final blueRedShift = ((sumB - sumR) / totalPixels) / 255.0;
+
+    final isDark = meanLuma < darkThreshold;
+    final isOverexp = meanLuma > overexposedThreshold;
+    final isMotionBlurry =
+        maxD2 > 1e-3 &&
+        minD2 < motionBlurMinD2Threshold &&
+        d2Ratio < motionBlurRatioThreshold;
+    final isBlurry = variance < blurVarianceThreshold || isMotionBlurry;
+    final isCoolCast = blueRedShift > coolCastBlueRedThreshold;
+    final exgRatio = exgPosCount / totalPixels;
+    final leafRatio = leafHueCount / totalPixels;
+    final whiteFlatRatio = whiteFlatCount / totalPixels;
 
     return ImageQualityReport(
       width: originalWidth,
       height: originalHeight,
       meanLuminance: meanLuma,
       laplacianVariance: variance,
-      isTooDark: meanLuma < darkThreshold,
-      isOverexposed: meanLuma > overexposedThreshold,
-      isBlurry: variance < blurVarianceThreshold,
+      isTooDark: isDark,
+      isOverexposed: isOverexp,
+      isBlurry: isBlurry,
+      exgPositiveRatio: exgRatio,
+      leafHueRatio: leafRatio,
+      whiteFlatRatio: whiteFlatRatio,
+      flatPixelRatio: flatRatio,
+      isLikelyUiOrBlank:
+          whiteFlatRatio >= uiWhiteFlatThreshold &&
+          flatRatio >= uiFlatPixelThreshold,
+      isLowFoliage:
+          !isDark &&
+          exgRatio < lowFoliageExgThreshold &&
+          leafRatio < lowFoliageLeafHueThreshold,
+      isSyntheticNoise:
+          variance > syntheticNoiseLapThreshold &&
+          minD2 > syntheticNoiseMinD2Threshold,
+      minAxisD2Variance: minD2,
+      directionalD2Ratio: d2Ratio,
+      isMotionBlurry: isMotionBlurry,
+      blueRedShift: blueRedShift,
+      isCoolCast: isCoolCast,
     );
   }
 

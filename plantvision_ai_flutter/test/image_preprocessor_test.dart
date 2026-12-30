@@ -45,7 +45,7 @@ void main() {
         expect(result.inputHeight, 224);
         expect(result.modelInput.length, 224 * 224 * 3);
 
-        // Verify raw RGB [0..255] range (model contains built-in 1/127.5 - 1.0 ops).
+        // Verify raw RGB [0..255] range (FP16 model embeds ImageNet norm internally).
         final maxVal = result.modelInput.reduce((a, b) => a > b ? a : b);
         final minVal = result.modelInput.reduce((a, b) => a < b ? a : b);
         expect(minVal, greaterThanOrEqualTo(0.0));

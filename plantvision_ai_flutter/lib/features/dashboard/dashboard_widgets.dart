@@ -502,6 +502,7 @@ class RecentScansSection extends StatelessWidget {
       case OfflineReportState.lowConfidence:
       case OfflineReportState.ambiguous:
         return AppTheme.warning;
+      case OfflineReportState.unsupported:
       case OfflineReportState.unavailable:
         return AppTheme.error;
     }
@@ -517,6 +518,8 @@ class RecentScansSection extends StatelessWidget {
         return isHindi ? 'कम विश्वास' : 'Low Conf.';
       case OfflineReportState.ambiguous:
         return isHindi ? 'अनिश्चित' : 'Ambiguous';
+      case OfflineReportState.unsupported:
+        return isHindi ? 'असमर्थित' : 'Unsupported';
       case OfflineReportState.unavailable:
         return isHindi ? 'अनुपलब्ध' : 'Unavailable';
     }

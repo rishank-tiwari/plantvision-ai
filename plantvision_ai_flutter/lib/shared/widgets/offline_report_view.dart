@@ -32,6 +32,7 @@ class OfflineReportView extends StatelessWidget {
       case OfflineReportState.lowConfidence:
       case OfflineReportState.ambiguous:
         return AppTheme.warning;
+      case OfflineReportState.unsupported:
       case OfflineReportState.unavailable:
         return AppTheme.error;
     }
@@ -45,6 +46,8 @@ class OfflineReportView extends StatelessWidget {
         return 'Uncertain (Low Confidence)';
       case OfflineReportState.ambiguous:
         return 'Ambiguous Match';
+      case OfflineReportState.unsupported:
+        return 'Unsupported / Non-Leaf';
       case OfflineReportState.unavailable:
         return 'Unavailable';
     }
@@ -99,14 +102,19 @@ class OfflineReportView extends StatelessWidget {
           _StatusBanner(
             icon: report.reportState == OfflineReportState.unavailable
                 ? Icons.memory_outlined
-                : Icons.help_outline_rounded,
+                : (report.reportState == OfflineReportState.unsupported
+                      ? Icons.block_rounded
+                      : Icons.help_outline_rounded),
             title: report.reportState == OfflineReportState.lowConfidence
                 ? 'Uncertain Diagnosis — Retake Recommended'
                 : (report.reportState == OfflineReportState.ambiguous
                       ? 'Ambiguous Prediction — Compare Top-3 Matches'
-                      : 'On-Device Diagnosis Unavailable'),
+                      : (report.reportState == OfflineReportState.unsupported
+                            ? 'Unsupported Image — No Diagnosis Issued'
+                            : 'On-Device Diagnosis Unavailable')),
             message: report.uncertaintyNote!,
-            color: report.reportState == OfflineReportState.unavailable
+            color: (report.reportState == OfflineReportState.unavailable ||
+                    report.reportState == OfflineReportState.unsupported)
                 ? AppTheme.error
                 : AppTheme.warning,
           ),
@@ -165,7 +173,7 @@ class OfflineReportView extends StatelessWidget {
               if (report.reportState == OfflineReportState.lowConfidence) ...[
                 const SizedBox(height: 8),
                 Text(
-                  'Confidence is below the reliable threshold. Treat the reference guidance below as informational only until confirmed with a clearer single-leaf photo or expert.',
+                  'A reliability or image-quality check flagged this scan. Treat the reference guidance below as informational only until confirmed with a clearer single-leaf photo or expert.',
                   style: textTheme.bodySmall?.copyWith(color: AppTheme.warning),
                 ),
               ],

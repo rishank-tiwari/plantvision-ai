@@ -160,8 +160,13 @@ class PlantJournalScreen extends ConsumerWidget {
 
             final healthyCount = records.where((r) => r.isHealthy).length;
             final uncertainCount = records.where((r) => r.isUncertain).length;
-            final attentionCount =
-                records.length - healthyCount - uncertainCount;
+            final attentionCount = records
+                .where(
+                  (r) =>
+                      r.report.reportState == OfflineReportState.confident &&
+                      !r.isHealthy,
+                )
+                .length;
 
             return RefreshIndicator(
               color: AppTheme.primaryGreen,
@@ -273,6 +278,7 @@ class _OfflineScanCard extends StatelessWidget {
       case OfflineReportState.lowConfidence:
       case OfflineReportState.ambiguous:
         return AppTheme.warning;
+      case OfflineReportState.unsupported:
       case OfflineReportState.unavailable:
         return AppTheme.error;
     }
@@ -286,6 +292,8 @@ class _OfflineScanCard extends StatelessWidget {
         return 'Low Conf.';
       case OfflineReportState.ambiguous:
         return 'Ambiguous';
+      case OfflineReportState.unsupported:
+        return 'Unsupported';
       case OfflineReportState.unavailable:
         return 'Unavailable';
     }

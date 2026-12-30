@@ -15,9 +15,10 @@ import 'scanner_controller.dart';
 
 /// Design 04 Glassmorphism AI Plant Scanner.
 ///
-/// Preserves the complete working pipeline:
-/// Camera/Gallery -> ImagePreprocessor -> MobileNetV3Small (38 classes) ->
-/// Serverpod File Storage -> Gemini visual analysis.
+/// Offline-first scanning pipeline:
+/// Camera/Gallery -> ImagePreprocessor (Resize 224x224 + quality/OOD checks) ->
+/// MobileNetV3-Small FP16 (38 classes) -> OfflineDiseaseReportService ->
+/// Local Scan History (optional Serverpod/Gemini check remains user-triggered).
 class ScannerScreen extends ConsumerStatefulWidget {
   const ScannerScreen({super.key});
 
