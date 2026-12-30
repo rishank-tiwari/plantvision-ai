@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
@@ -134,21 +134,21 @@ class ImageQualityReport {
   String? get warningMessage {
     final reasons = <String>[];
     if (isTooDark) {
-      reasons.add('Photo looks too dark—move to brighter indirect light.');
+      reasons.add('Photo looks too darkâ€”move to brighter indirect light.');
     }
     if (isOverexposed) {
-      reasons.add('Photo looks overexposed—reduce harsh direct glare.');
+      reasons.add('Photo looks overexposedâ€”reduce harsh direct glare.');
     }
     if (isBlurry) {
       reasons.add(
         isMotionBlurry
-            ? 'Motion blur detected—hold the camera steady and retake the leaf photo.'
-            : 'Photo appears blurry or low-detail—hold steady and refocus on the leaf.',
+            ? 'Motion blur detectedâ€”hold the camera steady and retake the leaf photo.'
+            : 'Photo appears blurry or low-detailâ€”hold steady and refocus on the leaf.',
       );
     }
     if (isCoolCast) {
       reasons.add(
-        'Strong cool/blue lighting tint detected—retake in neutral natural daylight.',
+        'Strong cool/blue lighting tint detectedâ€”retake in neutral natural daylight.',
       );
     }
     return reasons.isEmpty ? null : reasons.join(' ');
@@ -218,7 +218,7 @@ class ImagePreprocessor {
   static const double lowFoliageLeafHueThreshold = 0.20;
 
   /// Verified across 193 real leaves (Set A min=0.206, Set B min=0.156, PlantDoc min=0.078,
-  /// E:lighting min=0.119 -> 0/193 false positives). Catches skin-tone portraits (ExG=0.005–0.013).
+  /// E:lighting min=0.119 -> 0/193 false positives). Catches skin-tone portraits (ExG=0.005â€“0.013).
   static const double minimalGreenExgThreshold = 0.05;
 
   /// Phase 3A Option 1 threshold (`yellow_orange > 0.55` keeps chlorotic
@@ -256,14 +256,14 @@ class ImagePreprocessor {
       );
     }
 
-    // Match training/validation preprocessing (`plantvision_ml/src/dataset/dataset.py`):
-    // apply EXIF orientation, then direct bilinear Resize(224, 224) without center cropping
-    // so off-center lesions on 4:3 / 16:9 / portrait photos are never discarded.
-    final modelImage = img.copyResize(
+    // Match training/validation preprocessing (`PIL.Image.resize((224, 224), BILINEAR)`):
+    // apply EXIF orientation, then separable anti-aliased tent bilinear resize without
+    // center cropping. (Neither `Interpolation.linear` — no AA on downsampling — nor
+    // `Interpolation.average` — unweighted box-grid aliasing at 256->224 — matches PIL.)
+    final modelImage = resizeBilinearAntiAliased(
       oriented,
-      width: modelInputSize,
-      height: modelInputSize,
-      interpolation: img.Interpolation.linear,
+      targetWidth: modelInputSize,
+      targetHeight: modelInputSize,
     );
 
     final quality = assessQuality(modelImage, oriented.width, oriented.height);
@@ -530,6 +530,106 @@ class ImagePreprocessor {
       isMinimalGreenFoliage: isMinimalGreen,
       hasFramingOrColorRisk: hasFramingRisk,
     );
+  }
+
+
+  /// Separable two-pass anti-aliased bilinear (tent-filter) resizer matching
+  /// `PIL.Image.resize((W, H), Image.Resampling.BILINEAR)` within <= 1 LSB.
+  ///
+  /// Uses filter support `max(1.0, srcLen / dstLen)` so high-resolution camera
+  /// photos (e.g. 1600x1148) are properly low-pass filtered before sampling,
+  /// while modest resizes (e.g. 256x256 -> 224x224) stay smooth with zero
+  /// integer-box grid artifacts.
+  static img.Image resizeBilinearAntiAliased(
+    img.Image source, {
+    required int targetWidth,
+    required int targetHeight,
+  }) {
+    final srcW = source.width;
+    final srcH = source.height;
+    if (srcW == targetWidth && srcH == targetHeight) return source;
+
+    // Pass 1: horizontal resample (srcH x srcW -> srcH x targetWidth) in float32.
+    final horiz = Float32List(srcH * targetWidth * 3);
+    final hWeights = _buildTentWeights(srcW, targetWidth);
+    for (var y = 0; y < srcH; y++) {
+      final rowOut = y * targetWidth * 3;
+      for (var ox = 0; ox < targetWidth; ox++) {
+        final w = hWeights[ox];
+        var r = 0.0;
+        var g = 0.0;
+        var b = 0.0;
+        for (var i = 0; i < w.weights.length; i++) {
+          final px = source.getPixel(w.start + i, y);
+          final wt = w.weights[i];
+          r += px.r * wt;
+          g += px.g * wt;
+          b += px.b * wt;
+        }
+        final idx = rowOut + ox * 3;
+        horiz[idx] = r;
+        horiz[idx + 1] = g;
+        horiz[idx + 2] = b;
+      }
+    }
+
+    // Pass 2: vertical resample (srcH x targetWidth -> targetHeight x targetWidth).
+    final out = img.Image(width: targetWidth, height: targetHeight);
+    final vWeights = _buildTentWeights(srcH, targetHeight);
+    for (var oy = 0; oy < targetHeight; oy++) {
+      final w = vWeights[oy];
+      for (var ox = 0; ox < targetWidth; ox++) {
+        var r = 0.0;
+        var g = 0.0;
+        var b = 0.0;
+        for (var i = 0; i < w.weights.length; i++) {
+          final srcIdx = ((w.start + i) * targetWidth + ox) * 3;
+          final wt = w.weights[i];
+          r += horiz[srcIdx] * wt;
+          g += horiz[srcIdx + 1] * wt;
+          b += horiz[srcIdx + 2] * wt;
+        }
+        out.setPixelRgb(
+          ox,
+          oy,
+          r.round().clamp(0, 255),
+          g.round().clamp(0, 255),
+          b.round().clamp(0, 255),
+        );
+      }
+    }
+    return out;
+  }
+
+  static List<({int start, Float64List weights})> _buildTentWeights(
+    int srcLen,
+    int dstLen,
+  ) {
+    final scale = srcLen / dstLen;
+    final filterScale = math.max(1.0, scale);
+    final invScale = 1.0 / filterScale;
+    final result = List<({int start, Float64List weights})>.generate(dstLen, (o) {
+      final center = (o + 0.5) * scale;
+      final xmin = (center - filterScale + 0.5).floor().clamp(0, srcLen - 1);
+      final xmax = (center + filterScale + 0.5).floor().clamp(xmin + 1, srcLen);
+      final count = xmax - xmin;
+      final weights = Float64List(count);
+      var sum = 0.0;
+      for (var i = 0; i < count; i++) {
+        final dist = (xmin + i + 0.5 - center).abs() * invScale;
+        final w = dist < 1.0 ? 1.0 - dist : 0.0;
+        weights[i] = w;
+        sum += w;
+      }
+      if (sum > 0.0) {
+        final invSum = 1.0 / sum;
+        for (var i = 0; i < count; i++) {
+          weights[i] *= invSum;
+        }
+      }
+      return (start: xmin, weights: weights);
+    });
+    return result;
   }
 
   static img.Image _resizeForUpload(img.Image oriented) {
